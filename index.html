@@ -14,7 +14,13 @@
 
 <title>ABDULLAH DARWISH | AI COMPANY HQ</title>
 
-<style>
+<style> body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+/* HQ ACCESS GATE */
+body:not(.hq-authenticated) header,
+body:not(.hq-authenticated) main,
+body:not(.hq-authenticated) footer {
+  display: none;
+}
 
 :root{--bg:#0b1220;--panel:#131f31;--text:#f4f7fb;--muted:#9baac0;--gold:#d8b56d;--line:#293950;--green:#53c99a}
 
