@@ -216,6 +216,103 @@ for(const [id,v] of Object.entries(translations))document.getElementById(id).tex
 
 </script>
 
+<!-- ABDULLAH DARWISH HQ - SUPABASE LOGIN -->
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<section id="hq-login-panel" style="
+max-width:420px;
+margin:30px auto;
+padding:24px;
+background:#111c32;
+color:white;
+border:1px solid #b99a55;
+border-radius:14px;
+font-family:Arial,sans-serif;
+">
+  <h2>HQ Secure Login</h2>
+  <p>Abdullah Darwish AI Company HQ</p>
+
+  <input
+    id="hq-email"
+    type="email"
+    placeholder="Email address"
+    autocomplete="username"
+    style="width:100%;padding:13px;margin:8px 0;box-sizing:border-box;"
+  >
+
+  <input
+    id="hq-password"
+    type="password"
+    placeholder="Password"
+    autocomplete="current-password"
+    style="width:100%;padding:13px;margin:8px 0;box-sizing:border-box;"
+  >
+
+  <button id="hq-login-button" style="
+  width:100%;
+  padding:13px;
+  margin-top:10px;
+  background:#b99a55;
+  color:#111c32;
+  border:0;
+  border-radius:8px;
+  font-weight:bold;
+  ">
+    Sign In
+  </button>
+
+  <p id="hq-login-status"></p>
+</section>
+
+<script>
+(async function () {
+  const SUPABASE_URL =
+    "https://opyecgqlpbbluyqvuoki.supabase.co";
+
+  const SUPABASE_KEY =
+    "sb_publishable_1Nd2fwLLE0bi5Ji4_btmiQ_uxf9ottW";
+
+  const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  const button = document.getElementById("hq-login-button");
+  const status = document.getElementById("hq-login-status");
+
+  button.addEventListener("click", async function () {
+    const email = document.getElementById("hq-email").value.trim();
+    const password = document.getElementById("hq-password").value;
+
+    if (!email || !password) {
+      status.textContent = "Please enter email and password.";
+      return;
+    }
+
+    button.disabled = true;
+    status.textContent = "Signing in...";
+
+    try {
+      const { data, error } = await client.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) throw error;
+
+      status.textContent = "Login successful. User: " + data.user.email;
+    } catch (error) {
+      status.textContent = "Login failed: " + error.message;
+    } finally {
+      button.disabled = false;
+    }
+  });
+})();
+</script>
+
+<!-- END SUPABASE LOGIN -->
+
 </body>
 
 </html>
