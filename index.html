@@ -283,7 +283,11 @@ font-family:Arial,sans-serif;
   const email = document.getElementById("hq-email");
   const password = document.getElementById("hq-password");
   const status = document.getElementById("hq-login-status");
+const { data: { session } } = await client.auth.getSession();
 
+if (session) {
+  document.body.classList.add("hq-authenticated");
+}
   document.getElementById("hq-login-button").onclick = async function () {
     if (!email.value.trim() || !password.value) {
       status.textContent = "Enter your email and password.";
@@ -295,7 +299,9 @@ font-family:Arial,sans-serif;
     const { data, error } = await client.auth.signInWithPassword({
       email: email.value.trim(),
       password: password.value
-    });
+    }); if (!error) {
+  document.body.classList.add("hq-authenticated");
+}
 
     status.textContent = error
       ? "Login failed: " + error.message
