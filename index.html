@@ -1,0 +1,221 @@
+
+
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<meta name="theme-color" content="#101827">
+
+<title>ABDULLAH DARWISH | AI COMPANY HQ</title>
+
+<style>
+
+:root{--bg:#0b1220;--panel:#131f31;--text:#f4f7fb;--muted:#9baac0;--gold:#d8b56d;--line:#293950;--green:#53c99a}
+
+*{box-sizing:border-box}
+
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+
+header{padding:24px 18px;background:#101827;border-bottom:1px solid var(--line)}
+
+.top{display:flex;justify-content:space-between;align-items:center}
+
+.brand{font-size:11px;letter-spacing:2px;color:var(--gold);font-weight:bold}
+
+h1{font-size:24px;margin:15px 0 5px}
+
+.sub,.muted{color:var(--muted);font-size:12px;line-height:1.6}
+
+button{background:#1a2940;color:white;border:1px solid var(--line);padding:10px 14px;border-radius:10px}
+
+main{padding:18px;max-width:850px;margin:auto;padding-bottom:50px}
+
+h2{font-size:16px;margin:25px 0 12px}
+
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px}
+
+.metric{font-size:28px;font-weight:bold;margin-top:8px}
+
+.unit-icon{font-size:25px}
+
+.unit-name{font-weight:bold;margin:10px 0}
+
+.status{display:inline-block;color:var(--green);font-size:10px;margin-top:10px}
+
+.item{padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;font-size:13px}
+
+.item:last-child{border:0}
+
+.off{color:#ffc77d;font-size:10px}
+
+.notice{padding:13px;border:1px solid #735c30;background:#302817;color:#f3d9a3;border-radius:12px;font-size:12px;line-height:1.7}
+
+footer{text-align:center;color:var(--muted);font-size:10px;padding:25px}
+
+[dir=rtl]{text-align:right}
+
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<div class="top">
+
+<div class="brand">ABDULLAH DARWISH</div>
+
+<button onclick="toggleLanguage()" id="langBtn">العربية</button>
+
+</div>
+
+<h1 id="title">AI COMPANY HQ</h1>
+
+<div class="sub" id="subtitle">Your company. Three business engines. One command center.</div>
+
+</header>
+
+<main>
+
+<div class="notice" id="notice">DEMO MODE: Initial interface. Database and AI agents are not connected yet.</div>
+
+<h2 id="overview">Executive Overview</h2>
+
+<div class="grid">
+
+<div class="card"><div class="muted" id="m1">Business Units</div><div class="metric">03</div></div>
+
+<div class="card"><div class="muted" id="m2">AI Agents</div><div class="metric">12</div></div>
+
+<div class="card"><div class="muted" id="m3">Active Projects</div><div class="metric">00</div></div>
+
+<div class="card"><div class="muted" id="m4">Pending Approvals</div><div class="metric">00</div></div>
+
+</div>
+
+<h2 id="units">Business Units</h2>
+
+<div class="grid">
+
+<div class="card"><div class="unit-icon">💼</div><div class="unit-name">Business Services</div><div class="muted" id="u1">Client services, consulting and automation.</div><div class="status">STRUCTURE CREATED</div></div>
+
+<div class="card"><div class="unit-icon">📈</div><div class="unit-name">Ventures & Investments</div><div class="muted" id="u2">Business ventures and investments.</div><div class="status">STRUCTURE CREATED</div></div>
+
+<div class="card"><div class="unit-icon">💻</div><div class="unit-name">Technology & Products</div><div class="muted" id="u3">Digital products and applications.</div><div class="status">STRUCTURE CREATED</div></div>
+
+</div>
+
+<h2 id="workforce">AI Workforce</h2>
+
+<div class="card" id="agents"></div>
+
+<h2 id="command">Command Center</h2>
+
+<div class="grid">
+
+<div class="card">📋 <b id="t1">Tasks & Projects</b><p class="muted" id="d1">Manage work and delivery.</p></div>
+
+<div class="card">✅ <b id="t2">Approvals</b><p class="muted" id="d2">Review sensitive actions.</p></div>
+
+<div class="card">💰 <b id="t3">Finance</b><p class="muted" id="d3">Budgets and expenses.</p></div>
+
+<div class="card">🛡️ <b id="t4">Security & Audit</b><p class="muted" id="d4">Access and activity records.</p></div>
+
+</div>
+
+<h2 id="security">Security Status</h2>
+
+<div class="card">
+
+<div class="item"><span id="s1">Database structure</span><span style="color:#53c99a">✓</span></div>
+
+<div class="item"><span id="s2">Owner record</span><span style="color:#53c99a">✓</span></div>
+
+<div class="item"><span id="s3">AI execution</span><span class="off">Disabled</span></div>
+
+<div class="item"><span id="s4">Live database connection</span><span class="off">Not configured</span></div>
+
+<div class="item"><span id="s5">Production security review</span><span class="off">Required</span></div>
+
+</div>
+
+</main>
+
+<footer>ABDULLAH DARWISH AI COMPANY HQ · PRIVATE WORKSPACE</footer>
+
+<script>
+
+const agents=["CEO","COO","CFO","CTO","CMO","CHRO","Business Development","Ventures Manager","Product Manager","Data & BI","Legal & Compliance","Cybersecurity"];
+
+document.getElementById("agents").innerHTML=agents.map(a=>`<div class="item"><b>${a}</b><span class="off">DISABLED</span></div>`).join("");
+
+let ar=false;
+
+function toggleLanguage(){
+
+ar=!ar;
+
+document.documentElement.lang=ar?"ar":"en";
+
+document.documentElement.dir=ar?"rtl":"ltr";
+
+document.getElementById("langBtn").textContent=ar?"English":"العربية";
+
+const translations={
+
+title:["مركز قيادة الشركة بالذكاء الاصطناعي","AI COMPANY HQ"],
+
+subtitle:["شركتك. ثلاثة محركات أعمال. مركز قيادة واحد.","Your company. Three business engines. One command center."],
+
+notice:["وضع تجريبي: الواجهة الأولية. قاعدة البيانات والوكلاء غير متصلين بعد.","DEMO MODE: Initial interface. Database and AI agents are not connected yet."],
+
+overview:["نظرة تنفيذية","Executive Overview"],
+
+m1:["وحدات الأعمال","Business Units"],m2:["وكلاء الذكاء الاصطناعي","AI Agents"],m3:["المشاريع النشطة","Active Projects"],m4:["الموافقات المعلقة","Pending Approvals"],
+
+units:["وحدات الأعمال","Business Units"],
+
+u1:["خدمات العملاء والاستشارات والأتمتة.","Client services, consulting and automation."],
+
+u2:["المشاريع والاستثمارات.","Business ventures and investments."],
+
+u3:["المنتجات الرقمية والتطبيقات.","Digital products and applications."],
+
+workforce:["فريق الذكاء الاصطناعي","AI Workforce"],
+
+command:["مركز القيادة","Command Center"],
+
+t1:["المهام والمشاريع","Tasks & Projects"],d1:["إدارة الأعمال والتنفيذ.","Manage work and delivery."],
+
+t2:["الموافقات","Approvals"],d2:["مراجعة الإجراءات الحساسة.","Review sensitive actions."],
+
+t3:["المالية","Finance"],d3:["الميزانيات والمصروفات.","Budgets and expenses."],
+
+t4:["الأمن والتدقيق","Security & Audit"],d4:["سجلات الوصول والعمليات.","Access and activity records."],
+
+security:["حالة الأمان","Security Status"],
+
+s1:["هيكل قاعدة البيانات","Database structure"],s2:["سجل المالك","Owner record"],s3:["تشغيل الوكلاء","AI execution"],s4:["اتصال قاعدة البيانات","Live database connection"],s5:["مراجعة أمان الإنتاج","Production security review"]
+
+};
+
+for(const [id,v] of Object.entries(translations))document.getElementById(id).textContent=v[ar?0:1];
+
+}
+
+</script>
+
+</body>
+
+</html>
