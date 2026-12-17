@@ -296,9 +296,27 @@ font-family:Arial,sans-serif;
   const status = document.getElementById("hq-login-status");
 const { data: { session } } = await client.auth.getSession();
 
+const logoutButton = document.getElementById("hq-logout-button");
+
 if (session) {
   document.body.classList.add("hq-authenticated");
+  logoutButton.style.display = "block";
 }
+
+logoutButton.onclick = async function () {
+  status.textContent = "Signing out...";
+
+  const { error } = await client.auth.signOut();
+
+  if (error) {
+    status.textContent = "Logout failed: " + error.message;
+    return;
+  }
+
+  document.body.classList.remove("hq-authenticated");
+  logoutButton.style.display = "none";
+  status.textContent = "Signed out successfully.";
+};
   document.getElementById("hq-login-button").onclick = async function () {
     if (!email.value.trim() || !password.value) {
       status.textContent = "Enter your email and password.";
@@ -311,7 +329,7 @@ if (session) {
       email: email.value.trim(),
       password: password.value
     }); if (!error) {
-  document.body.classList.add("hq-authenticated");
+  document.body.classList.add("hq-authenticated");logoutButton.style.display = "block";
 }
 
     status.textContent = error
