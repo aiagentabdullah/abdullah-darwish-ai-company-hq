@@ -233,81 +233,110 @@ font-family:Arial,sans-serif;
   <h2>HQ Secure Login</h2>
   <p>Abdullah Darwish AI Company HQ</p>
 
-  <input
-    id="hq-email"
-    type="email"
+  <input id="hq-email" type="email"
     placeholder="Email address"
     autocomplete="username"
-    style="width:100%;padding:13px;margin:8px 0;box-sizing:border-box;"
-  >
+    style="width:100%;padding:13px;margin:8px 0;">
 
-  <input
-    id="hq-password"
-    type="password"
+  <input id="hq-password" type="password"
     placeholder="Password"
     autocomplete="current-password"
-    style="width:100%;padding:13px;margin:8px 0;box-sizing:border-box;"
-  >
+    style="width:100%;padding:13px;margin:8px 0;">
 
-  <button id="hq-login-button" style="
-  width:100%;
-  padding:13px;
-  margin-top:10px;
-  background:#b99a55;
-  color:#111c32;
-  border:0;
-  border-radius:8px;
-  font-weight:bold;
-  ">
+  <button id="hq-login-button" style="width:100%;padding:13px;">
     Sign In
   </button>
+
+  <button id="hq-forgot-password" style="
+    width:100%;padding:13px;margin-top:10px;
+    background:transparent;color:#d8b56d;
+    border:1px solid #d8b56d;">
+    Forgot Password? | نسيت كلمة المرور؟
+  </button>
+
+  <div id="hq-new-password-panel" style="display:none;margin-top:15px;">
+    <p>Enter your new password</p>
+    <input id="hq-new-password" type="password"
+      placeholder="New password"
+      style="width:100%;padding:13px;">
+    <button id="hq-update-password" style="width:100%;padding:13px;margin-top:10px;">
+      Update Password
+    </button>
+  </div>
 
   <p id="hq-login-status"></p>
 </section>
 
 <script>
 (async function () {
-  const SUPABASE_URL =
-    "https://opyecgqlpbbluyqvuoki.supabase.co";
-
-  const SUPABASE_KEY =
-    "sb_publishable_1Nd2fwLLE0bi5Ji4_btmiQ_uxf9ottW";
-
   const client = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
+    "https://opyecgqlpbbluyqvuoki.supabase.co",
+    "sb_publishable_1Nd2fwLLE0bi5Ji4_btmiQ_uxf9ottW"
   );
 
-  const button = document.getElementById("hq-login-button");
+  const email = document.getElementById("hq-email");
+  const password = document.getElementById("hq-password");
   const status = document.getElementById("hq-login-status");
 
-  button.addEventListener("click", async function () {
-    const email = document.getElementById("hq-email").value.trim();
-    const password = document.getElementById("hq-password").value;
-
-    if (!email || !password) {
-      status.textContent = "Please enter email and password.";
+  document.getElementById("hq-login-button").onclick = async function () {
+    if (!email.value.trim() || !password.value) {
+      status.textContent = "Enter your email and password.";
       return;
     }
 
-    button.disabled = true;
     status.textContent = "Signing in...";
 
-    try {
-      const { data, error } = await client.auth.signInWithPassword({
-        email,
-        password
-      });
+    const { data, error } = await client.auth.signInWithPassword({
+      email: email.value.trim(),
+      password: password.value
+    });
 
-      if (error) throw error;
+    status.textContent = error
+      ? "Login failed: " + error.message
+      : "Login successful: " + data.user.email;
+  };
 
-      status.textContent = "Login successful. User: " + data.user.email;
-    } catch (error) {
-      status.textContent = "Login failed: " + error.message;
-    } finally {
-      button.disabled = false;
+  document.getElementById("hq-forgot-password").onclick = async function () {
+    if (!email.value.trim()) {
+      status.textContent = "Enter your email first.";
+      return;
     }
-  });
+
+    status.textContent = "Sending recovery email...";
+
+    const { error } = await client.auth.resetPasswordForEmail(
+      email.value.trim(),
+      {
+        redirectTo: "https://aiagentabdullah.github.io/abdullah-darwish-ai-company-hq/"
+      }
+    );
+
+    status.textContent = error
+      ? "Error: " + error.message
+      : "Recovery email sent. Check your inbox.";
+  };
+
+  if (window.location.hash.includes("type=recovery")) {
+    document.getElementById("hq-new-password-panel").style.display = "block";
+    status.textContent = "Enter your new password.";
+  }
+
+  document.getElementById("hq-update-password").onclick = async function () {
+    const newPassword = document.getElementById("hq-new-password").value;
+
+    if (newPassword.length < 8) {
+      status.textContent = "Password must be at least 8 characters.";
+      return;
+    }
+
+    const { error } = await client.auth.updateUser({
+      password: newPassword
+    });
+
+    status.textContent = error
+      ? "Update failed: " + error.message
+      : "Password updated successfully. You can sign in now.";
+  };
 })();
 </script>
 
