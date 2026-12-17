@@ -383,6 +383,52 @@ logoutButton.onclick = async function () {
 
 <!-- END SUPABASE LOGIN -->
 
+<section id="ceo-panel" style="max-width:600px;margin:25px auto;padding:20px;background:#131f31;color:white;border:1px solid #d8b56d;border-radius:14px;">
+  <h2>CEO Agent | وكيل المدير التنفيذي</h2>
+  <textarea id="ceo-task" placeholder="اكتب المهمة هنا..." style="width:100%;height:100px;padding:12px;"></textarea>
+  <button id="ceo-run" style="margin-top:12px;width:100%;padding:14px;">تشغيل الوكيل</button>
+  <p id="ceo-status"></p>
+  <div id="ceo-answer" style="white-space:pre-wrap;line-height:1.7;"></div>
+</section>
+
+<script>
+const ceoClient = window.supabase.createClient(
+  "https://opyecgqlpbbluyqvuoki.supabase.co",
+  "sb_publishable_1Nd2fwLLE0bi5Ji4_btmiQ_uxf9ottW"
+);
+
+document.getElementById("ceo-run").onclick = async function () {
+  const task = document.getElementById("ceo-task").value.trim();
+  const status = document.getElementById("ceo-status");
+  const answer = document.getElementById("ceo-answer");
+
+  if (!task) {
+    status.textContent = "اكتب المهمة أولاً";
+    return;
+  }
+
+  status.textContent = "CEO يعمل على المهمة...";
+  answer.textContent = "";
+  this.disabled = true;
+
+  try {
+    const { data, error } = await ceoClient.functions.invoke(
+      "smooth-endpoint",
+      { body: { agent: "CEO", task } }
+    );
+
+    if (error) throw error;
+
+    answer.textContent = data.answer || "لا توجد إجابة";
+    status.textContent = "اكتملت المهمة";
+  } catch (error) {
+    status.textContent = "حدث خطأ: " + error.message;
+  } finally {
+    this.disabled = false;
+  }
+};
+</script>
+
 </body>
 
 </html>
