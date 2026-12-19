@@ -1,434 +1,1167 @@
 
-
 <!DOCTYPE html>
-
-<html lang="en">
-
+<html lang="en" dir="ltr">
 <head>
-
 <meta charset="UTF-8">
-
 <meta name="viewport" content="width=device-width, initial-scale=1">
-
 <meta name="theme-color" content="#101827">
-
 <title>ABDULLAH DARWISH | AI COMPANY HQ</title>
 
-<style> body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
-/* HQ ACCESS GATE */
+<style>
+:root{
+  --bg:#0b1220;
+  --panel:#131f31;
+  --panel2:#101827;
+  --text:#f4f7fb;
+  --muted:#9baac0;
+  --gold:#d8b56d;
+  --line:#293950;
+  --green:#53c99a;
+  --red:#e47777;
+  --orange:#ffc77d;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+button,input,textarea{font:inherit}
+button{
+  background:#1a2940;
+  color:white;
+  border:1px solid var(--line);
+  padding:11px 14px;
+  border-radius:9px;
+  cursor:pointer;
+}
+button:disabled{opacity:.55;cursor:not-allowed}
+button:hover:not(:disabled){border-color:var(--gold)}
+input,textarea{
+  width:100%;
+  padding:13px;
+  border-radius:8px;
+  border:1px solid var(--line);
+  background:#0b1525;
+  color:white;
+  outline:none;
+}
+input:focus,textarea:focus{border-color:var(--gold)}
+header{
+  padding:22px 18px;
+  background:var(--panel2);
+  border-bottom:1px solid var(--line);
+}
+.top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+.brand{
+  font-size:11px;
+  letter-spacing:2px;
+  color:var(--gold);
+  font-weight:bold;
+}
+h1{font-size:24px;margin:16px 0 5px}
+h2{font-size:16px;margin:25px 0 12px}
+h3{font-size:14px;margin:0 0 12px}
+.sub,.muted{
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.6;
+}
+main{
+  max-width:1000px;
+  margin:auto;
+  padding:18px 18px 50px;
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:11px;
+}
+.card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:15px;
+  min-width:0;
+}
+.metric{
+  font-size:28px;
+  font-weight:bold;
+  margin-top:8px;
+}
+.unit-icon{font-size:25px}
+.unit-name{font-weight:bold;margin:10px 0}
+.status{
+  display:inline-block;
+  color:var(--green);
+  font-size:10px;
+  margin-top:10px;
+}
+.item{
+  padding:12px 0;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  font-size:13px;
+}
+.item:last-child{border:0}
+.off{color:var(--orange);font-size:10px}
+.notice{
+  padding:13px;
+  border:1px solid #735c30;
+  background:#302817;
+  color:#f3d9a3;
+  border-radius:12px;
+  font-size:12px;
+  line-height:1.7;
+  margin-bottom:18px;
+}
+.good{
+  border-color:#27674f;
+  background:#122b25;
+  color:#a8e8cb;
+}
+.error{
+  border-color:#753c3c;
+  background:#321d22;
+  color:#ffc1c1;
+}
+.section-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+.section-head h2{margin:25px 0 12px}
+.small-btn{font-size:11px;padding:8px 11px}
+.gold-btn{
+  background:#8a6a32;
+  border-color:#b99a55;
+}
+.red-btn{
+  background:#642d35;
+  border-color:#91454e;
+}
+.green-btn{
+  background:#174d3c;
+  border-color:#28785c;
+}
+textarea{resize:vertical;min-height:110px}
+#hq-login-panel{
+  max-width:420px;
+  margin:35px auto;
+  padding:24px;
+  background:#111c32;
+  color:white;
+  border:1px solid var(--gold);
+  border-radius:14px;
+}
+#hq-login-panel h2{margin-top:0}
+#hq-login-panel input{margin:7px 0}
+#hq-login-panel button{width:100%;margin-top:9px}
+#hq-new-password-panel{display:none;margin-top:15px}
+#hq-logout-button{display:none;background:#702e35}
+#hq-app{display:none}
+body.hq-authenticated #hq-login-panel{display:none}
+body.hq-authenticated #hq-app{display:block}
 body:not(.hq-authenticated) header,
 body:not(.hq-authenticated) main,
-body:not(.hq-authenticated) footer {
-  display: none;
+body:not(.hq-authenticated) footer,
+body:not(.hq-authenticated) #ceo-panel{
+  display:none!important;
 }
-
-:root{--bg:#0b1220;--panel:#131f31;--text:#f4f7fb;--muted:#9baac0;--gold:#d8b56d;--line:#293950;--green:#53c99a}
-
-*{box-sizing:border-box}
-
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
-
-header{padding:24px 18px;background:#101827;border-bottom:1px solid var(--line)}
-
-.top{display:flex;justify-content:space-between;align-items:center}
-
-.brand{font-size:11px;letter-spacing:2px;color:var(--gold);font-weight:bold}
-
-h1{font-size:24px;margin:15px 0 5px}
-
-.sub,.muted{color:var(--muted);font-size:12px;line-height:1.6}
-
-button{background:#1a2940;color:white;border:1px solid var(--line);padding:10px 14px;border-radius:10px}
-
-main{padding:18px;max-width:850px;margin:auto;padding-bottom:50px}
-
-h2{font-size:16px;margin:25px 0 12px}
-
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
-
-.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px}
-
-.metric{font-size:28px;font-weight:bold;margin-top:8px}
-
-.unit-icon{font-size:25px}
-
-.unit-name{font-weight:bold;margin:10px 0}
-
-.status{display:inline-block;color:var(--green);font-size:10px;margin-top:10px}
-
-.item{padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;font-size:13px}
-
-.item:last-child{border:0}
-
-.off{color:#ffc77d;font-size:10px}
-
-.notice{padding:13px;border:1px solid #735c30;background:#302817;color:#f3d9a3;border-radius:12px;font-size:12px;line-height:1.7}
-
-footer{text-align:center;color:var(--muted);font-size:10px;padding:25px}
-
+body.hq-authenticated #ceo-panel{display:block}
+#ceo-panel{
+  max-width:1000px;
+  margin:0 auto 30px;
+  padding:18px;
+}
+#ceo-answer{
+  white-space:pre-wrap;
+  line-height:1.8;
+  overflow-wrap:anywhere;
+  margin-top:12px;
+}
+.approval-card{
+  padding:13px;
+  border:1px solid var(--line);
+  border-radius:11px;
+  margin:10px 0;
+  background:#101a2a;
+}
+.approval-actions{
+  display:flex;
+  gap:8px;
+  margin-top:12px;
+}
+.approval-actions button{flex:1}
+.pill{
+  display:inline-block;
+  font-size:10px;
+  color:var(--orange);
+  border:1px solid #735c30;
+  border-radius:20px;
+  padding:4px 8px;
+}
+.agent-status{font-size:11px}
+footer{
+  text-align:center;
+  color:var(--muted);
+  font-size:10px;
+  padding:25px;
+}
+.hidden{display:none!important}
 [dir=rtl]{text-align:right}
-
-@media(min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-
+[dir=rtl] .item{flex-direction:row}
+@media(min-width:650px){
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:480px){
+  h1{font-size:21px}
+  .metric{font-size:24px}
+  .approval-actions{flex-direction:column}
+}
 </style>
-
 </head>
 
 <body>
 
-<header>
-
-<div class="top">
-
-<div class="brand">ABDULLAH DARWISH</div>
-
-<button onclick="toggleLanguage()" id="langBtn">العربية</button>
-
-</div>
-
-<h1 id="title">AI COMPANY HQ</h1>
-
-<div class="sub" id="subtitle">Your company. Three business engines. One command center.</div>
-
-</header>
-
-<main>
-
-<div class="notice" id="notice">DEMO MODE: Initial interface. Database and AI agents are not connected yet.</div>
-
-<h2 id="overview">Executive Overview</h2>
-
-<div class="grid">
-
-<div class="card"><div class="muted" id="m1">Business Units</div><div class="metric">03</div></div>
-
-<div class="card"><div class="muted" id="m2">AI Agents</div><div class="metric">12</div></div>
-
-<div class="card"><div class="muted" id="m3">Active Projects</div><div class="metric">00</div></div>
-
-<div class="card"><div class="muted" id="m4">Pending Approvals</div><div class="metric">00</div></div>
-
-</div>
-
-<h2 id="units">Business Units</h2>
-
-<div class="grid">
-
-<div class="card"><div class="unit-icon">💼</div><div class="unit-name">Business Services</div><div class="muted" id="u1">Client services, consulting and automation.</div><div class="status">STRUCTURE CREATED</div></div>
-
-<div class="card"><div class="unit-icon">📈</div><div class="unit-name">Ventures & Investments</div><div class="muted" id="u2">Business ventures and investments.</div><div class="status">STRUCTURE CREATED</div></div>
-
-<div class="card"><div class="unit-icon">💻</div><div class="unit-name">Technology & Products</div><div class="muted" id="u3">Digital products and applications.</div><div class="status">STRUCTURE CREATED</div></div>
-
-</div>
-
-<h2 id="workforce">AI Workforce</h2>
-
-<div class="card" id="agents"></div>
-
-<h2 id="command">Command Center</h2>
-
-<div class="grid">
-
-<div class="card">📋 <b id="t1">Tasks & Projects</b><p class="muted" id="d1">Manage work and delivery.</p></div>
-
-<div class="card">✅ <b id="t2">Approvals</b><p class="muted" id="d2">Review sensitive actions.</p></div>
-
-<div class="card">💰 <b id="t3">Finance</b><p class="muted" id="d3">Budgets and expenses.</p></div>
-
-<div class="card">🛡️ <b id="t4">Security & Audit</b><p class="muted" id="d4">Access and activity records.</p></div>
-
-</div>
-
-<h2 id="security">Security Status</h2>
-
-<div class="card">
-
-<div class="item"><span id="s1">Database structure</span><span style="color:#53c99a">✓</span></div>
-
-<div class="item"><span id="s2">Owner record</span><span style="color:#53c99a">✓</span></div>
-
-<div class="item"><span id="s3">AI execution</span><span class="off">Disabled</span></div>
-
-<div class="item"><span id="s4">Live database connection</span><span class="off">Not configured</span></div>
-
-<div class="item"><span id="s5">Production security review</span><span class="off">Required</span></div>
-
-</div>
-
-</main>
-
-<footer>ABDULLAH DARWISH AI COMPANY HQ · PRIVATE WORKSPACE</footer>
-
-<script>
-
-const agents=["CEO","COO","CFO","CTO","CMO","CHRO","Business Development","Ventures Manager","Product Manager","Data & BI","Legal & Compliance","Cybersecurity"];
-
-document.getElementById("agents").innerHTML=agents.map(a=>`<div class="item"><b>${a}</b><span class="off">DISABLED</span></div>`).join("");
-
-let ar=false;
-
-function toggleLanguage(){
-
-ar=!ar;
-
-document.documentElement.lang=ar?"ar":"en";
-
-document.documentElement.dir=ar?"rtl":"ltr";
-
-document.getElementById("langBtn").textContent=ar?"English":"العربية";
-
-const translations={
-
-title:["مركز قيادة الشركة بالذكاء الاصطناعي","AI COMPANY HQ"],
-
-subtitle:["شركتك. ثلاثة محركات أعمال. مركز قيادة واحد.","Your company. Three business engines. One command center."],
-
-notice:["وضع تجريبي: الواجهة الأولية. قاعدة البيانات والوكلاء غير متصلين بعد.","DEMO MODE: Initial interface. Database and AI agents are not connected yet."],
-
-overview:["نظرة تنفيذية","Executive Overview"],
-
-m1:["وحدات الأعمال","Business Units"],m2:["وكلاء الذكاء الاصطناعي","AI Agents"],m3:["المشاريع النشطة","Active Projects"],m4:["الموافقات المعلقة","Pending Approvals"],
-
-units:["وحدات الأعمال","Business Units"],
-
-u1:["خدمات العملاء والاستشارات والأتمتة.","Client services, consulting and automation."],
-
-u2:["المشاريع والاستثمارات.","Business ventures and investments."],
-
-u3:["المنتجات الرقمية والتطبيقات.","Digital products and applications."],
-
-workforce:["فريق الذكاء الاصطناعي","AI Workforce"],
-
-command:["مركز القيادة","Command Center"],
-
-t1:["المهام والمشاريع","Tasks & Projects"],d1:["إدارة الأعمال والتنفيذ.","Manage work and delivery."],
-
-t2:["الموافقات","Approvals"],d2:["مراجعة الإجراءات الحساسة.","Review sensitive actions."],
-
-t3:["المالية","Finance"],d3:["الميزانيات والمصروفات.","Budgets and expenses."],
-
-t4:["الأمن والتدقيق","Security & Audit"],d4:["سجلات الوصول والعمليات.","Access and activity records."],
-
-security:["حالة الأمان","Security Status"],
-
-s1:["هيكل قاعدة البيانات","Database structure"],s2:["سجل المالك","Owner record"],s3:["تشغيل الوكلاء","AI execution"],s4:["اتصال قاعدة البيانات","Live database connection"],s5:["مراجعة أمان الإنتاج","Production security review"]
-
-};
-
-for(const [id,v] of Object.entries(translations))document.getElementById(id).textContent=v[ar?0:1];
-
-}
-
-</script>
-
-<!-- ABDULLAH DARWISH HQ - SUPABASE LOGIN -->
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<section id="hq-login-panel" style="
-max-width:420px;
-margin:30px auto;
-padding:24px;
-background:#111c32;
-color:white;
-border:1px solid #b99a55;
-border-radius:14px;
-font-family:Arial,sans-serif;
-">
+<!-- LOGIN -->
+<section id="hq-login-panel">
+  <div class="brand">ABDULLAH DARWISH</div>
   <h2>HQ Secure Login</h2>
-  <p>Abdullah Darwish AI Company HQ</p>
+  <p class="muted">Abdullah Darwish AI Company HQ</p>
 
   <input id="hq-email" type="email"
     placeholder="Email address"
-    autocomplete="username"
-    style="width:100%;padding:13px;margin:8px 0;">
+    autocomplete="username">
 
   <input id="hq-password" type="password"
     placeholder="Password"
-    autocomplete="current-password"
-    style="width:100%;padding:13px;margin:8px 0;">
+    autocomplete="current-password">
 
-  <button id="hq-login-button" style="width:100%;padding:13px;">
-    Sign In
-  </button>
+  <button id="hq-login-button" class="gold-btn">Sign In</button>
 
-  <button id="hq-forgot-password" style="
-    width:100%;padding:13px;margin-top:10px;
-    background:transparent;color:#d8b56d;
-    border:1px solid #d8b56d;">
+  <button id="hq-forgot-password">
     Forgot Password? | نسيت كلمة المرور؟
   </button>
 
-  <div id="hq-new-password-panel" style="display:none;margin-top:15px;">
-    <p>Enter your new password</p>
+  <div id="hq-new-password-panel">
+    <p class="muted">Enter your new password</p>
     <input id="hq-new-password" type="password"
       placeholder="New password"
-      style="width:100%;padding:13px;">
-    <button id="hq-update-password" style="width:100%;padding:13px;margin-top:10px;">
+      autocomplete="new-password">
+    <button id="hq-update-password" class="gold-btn">
       Update Password
     </button>
   </div>
-<button id="hq-logout-button" style="
-  display:none;
-  width:100%;
-  padding:13px;
-  margin-top:10px;
-  background:#9b3030;
-  color:white;
-  border:0;
-  border-radius:6px;
-  cursor:pointer;">
-  Logout | تسجيل الخروج
-</button>
-  <p id="hq-login-status"></p>
+
+  <button id="hq-logout-button">Logout | تسجيل الخروج</button>
+  <p id="hq-login-status" class="muted" aria-live="polite"></p>
 </section>
 
+<!-- AUTHENTICATED APPLICATION -->
+<div id="hq-app">
+
+<header>
+  <div class="top">
+    <div class="brand">ABDULLAH DARWISH</div>
+    <div style="display:flex;gap:8px">
+      <button id="langBtn" class="small-btn">العربية</button>
+      <button id="refreshBtn" class="small-btn">Refresh</button>
+    </div>
+  </div>
+
+  <h1 id="title">AI COMPANY HQ</h1>
+  <div class="sub" id="subtitle">
+    Your company. Three business engines. One command center.
+  </div>
+</header>
+
+<main>
+  <div class="notice" id="connection-notice" aria-live="polite">
+    Connecting to company systems...
+  </div>
+
+  <div class="section-head">
+    <h2 id="overview">Executive Overview</h2>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="muted" id="m1">Business Units</div>
+      <div class="metric">03</div>
+    </div>
+    <div class="card">
+      <div class="muted" id="m2">Enabled AI Agents</div>
+      <div class="metric" id="agents-count">--</div>
+    </div>
+    <div class="card">
+      <div class="muted" id="m3">Active Tasks</div>
+      <div class="metric" id="tasks-count">--</div>
+    </div>
+    <div class="card">
+      <div class="muted" id="m4">Pending Approvals</div>
+      <div class="metric" id="approvals-count">--</div>
+    </div>
+  </div>
+
+  <h2 id="units">Business Units</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="unit-icon">💼</div>
+      <div class="unit-name">Business Services</div>
+      <div class="muted" id="u1">
+        Client services, consulting and automation.
+      </div>
+      <div class="status">STRUCTURE CREATED</div>
+    </div>
+    <div class="card">
+      <div class="unit-icon">📈</div>
+      <div class="unit-name">Ventures & Investments</div>
+      <div class="muted" id="u2">
+        Business ventures and investments.
+      </div>
+      <div class="status">STRUCTURE CREATED</div>
+    </div>
+    <div class="card">
+      <div class="unit-icon">💻</div>
+      <div class="unit-name">Technology & Products</div>
+      <div class="muted" id="u3">
+        Digital products and applications.
+      </div>
+      <div class="status">STRUCTURE CREATED</div>
+    </div>
+  </div>
+
+  <h2 id="workforce">AI Workforce</h2>
+  <div class="card" id="agents-list">
+    <div class="muted">Loading agents...</div>
+  </div>
+
+  <div class="section-head">
+    <h2 id="approvals-title">Pending Approvals</h2>
+    <button id="refresh-approvals" class="small-btn">Refresh</button>
+  </div>
+  <div class="card" id="approvals-list">
+    <div class="muted">Loading approvals...</div>
+  </div>
+
+  <h2 id="command">Command Center</h2>
+  <div class="grid">
+    <div class="card">
+      📋 <b id="t1">Tasks & Projects</b>
+      <p class="muted" id="d1">Manage work and delivery.</p>
+    </div>
+    <div class="card">
+      ✅ <b id="t2">Approvals</b>
+      <p class="muted" id="d2">Review sensitive actions.</p>
+    </div>
+    <div class="card">
+      💰 <b id="t3">Finance</b>
+      <p class="muted" id="d3">Budgets and expenses.</p>
+    </div>
+    <div class="card">
+      🛡️ <b id="t4">Security & Audit</b>
+      <p class="muted" id="d4">Access and activity records.</p>
+    </div>
+  </div>
+
+  <h2 id="security">Security Status</h2>
+  <div class="card">
+    <div class="item">
+      <span id="s1">Database structure</span>
+      <span class="status">Connected</span>
+    </div>
+    <div class="item">
+      <span id="s2">Authenticated session</span>
+      <span class="status" id="session-state">Active</span>
+    </div>
+    <div class="item">
+      <span id="s3">AI execution</span>
+      <span class="off" id="execution-state">Checking</span>
+    </div>
+    <div class="item">
+      <span id="s4">Live database connection</span>
+      <span class="off" id="database-state">Checking</span>
+    </div>
+    <div class="item">
+      <span id="s5">Production security review</span>
+      <span class="off">Required</span>
+    </div>
+  </div>
+</main>
+
+<!-- CEO COMMAND -->
+<section id="ceo-panel" class="card">
+  <h2 id="ceo-heading">CEO Agent | وكيل المدير التنفيذي</h2>
+  <p class="muted" id="ceo-description">
+    Submit a task to the CEO. The CEO may delegate it to specialist agents.
+  </p>
+  <textarea id="ceo-task"
+    placeholder="اكتب المهمة هنا..."
+    maxlength="12000"></textarea>
+  <button id="ceo-run" class="gold-btn" style="width:100%;margin-top:12px">
+    تشغيل الوكيل
+  </button>
+  <p id="ceo-status" class="muted" aria-live="polite"></p>
+  <div id="ceo-answer"></div>
+</section>
+
+<footer>
+  ABDULLAH DARWISH AI COMPANY HQ · PRIVATE WORKSPACE
+</footer>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
-(async function () {
-  const client = window.supabase.createClient(
-    "https://opyecgqlpbbluyqvuoki.supabase.co",
-    "sb_publishable_1Nd2fwLLE0bi5Ji4_btmiQ_uxf9ottW"
+(() => {
+  "use strict";
+
+  // --------------------------------------------------
+  // CONFIGURATION
+  // --------------------------------------------------
+
+  const SUPABASE_URL =
+    "https://opyecgqlpbbluyqvuoki.supabase.co";
+
+  const SUPABASE_ANON_KEY =
+    "sb_publishable_1Nd2fwLLE0bi5Ji4_btmiQ_uxf9ottW";
+
+  const EDGE_FUNCTION = "smooth-endpoint";
+
+  const AGENT_NAMES = [
+    "CEO",
+    "COO",
+    "CFO",
+    "CTO",
+    "CMO",
+    "CHRO",
+    "Business Development",
+    "Ventures Manager",
+    "Product Manager",
+    "Data & BI",
+    "Legal & Compliance",
+    "Cybersecurity"
+  ];
+
+  // --------------------------------------------------
+  // SUPABASE CLIENT
+  // --------------------------------------------------
+
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY,
+    {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true
+      }
+    }
   );
 
-  const email = document.getElementById("hq-email");
-  const password = document.getElementById("hq-password");
-  const status = document.getElementById("hq-login-status");
-const { data: { session } } = await client.auth.getSession();
+  // --------------------------------------------------
+  // ELEMENT HELPERS
+  // --------------------------------------------------
 
-const logoutButton = document.getElementById("hq-logout-button");
+  const $ = id => document.getElementById(id);
 
-if (session) {
-  document.body.classList.add("hq-authenticated");
-  logoutButton.style.display = "block";
-}
+  let currentLanguage = "en";
+  let dashboardBusy = false;
 
-logoutButton.onclick = async function () {
-  status.textContent = "Signing out...";
-
-  const { error } = await client.auth.signOut();
-
-  if (error) {
-    status.textContent = "Logout failed: " + error.message;
-    return;
+  function setText(id, value) {
+    const element = $(id);
+    if (element) element.textContent = value ?? "";
   }
 
-  document.body.classList.remove("hq-authenticated");
-  logoutButton.style.display = "none";
-  status.textContent = "Signed out successfully.";
-};
-  document.getElementById("hq-login-button").onclick = async function () {
-    if (!email.value.trim() || !password.value) {
-      status.textContent = "Enter your email and password.";
-      return;
-    }
+  function setNotice(message, type = "") {
+    const notice = $("connection-notice");
+    notice.textContent = message;
+    notice.className = "notice" + (type ? " " + type : "");
+  }
 
-    status.textContent = "Signing in...";
+  function setLoginStatus(message, isError = false) {
+    const element = $("hq-login-status");
+    element.textContent = message;
+    element.style.color = isError ? "#ffaaaa" : "#9baac0";
+  }
 
-    const { data, error } = await client.auth.signInWithPassword({
-      email: email.value.trim(),
-      password: password.value
-    }); if (!error) {
-  document.body.classList.add("hq-authenticated");logoutButton.style.display = "block";
-}
+  function safeNumber(value) {
+    const number = Number(value);
+    return Number.isFinite(number) ? number : 0;
+  }
 
-    status.textContent = error
-      ? "Login failed: " + error.message
-      : "Login successful: " + data.user.email;
-  };
+  // --------------------------------------------------
+  // AUTHENTICATION
+  // --------------------------------------------------
 
-  document.getElementById("hq-forgot-password").onclick = async function () {
-    if (!email.value.trim()) {
-      status.textContent = "Enter your email first.";
-      return;
-    }
+  function showAuthenticatedUI(session) {
+    const authenticated = Boolean(session?.access_token);
 
-    status.textContent = "Sending recovery email...";
-
-    const { error } = await client.auth.resetPasswordForEmail(
-      email.value.trim(),
-      {
-        redirectTo: "https://aiagentabdullah.github.io/abdullah-darwish-ai-company-hq/"
-      }
+    document.body.classList.toggle(
+      "hq-authenticated",
+      authenticated
     );
 
-    status.textContent = error
-      ? "Error: " + error.message
-      : "Recovery email sent. Check your inbox.";
-  };
+    $("hq-logout-button").style.display =
+      authenticated ? "block" : "none";
 
-  if (window.location.hash.includes("type=recovery")) {
-    document.getElementById("hq-new-password-panel").style.display = "block";
-    status.textContent = "Enter your new password.";
+    setText(
+      "session-state",
+      authenticated ? "Active" : "Inactive"
+    );
   }
 
-  document.getElementById("hq-update-password").onclick = async function () {
-    const newPassword = document.getElementById("hq-new-password").value;
+  async function getCurrentSession() {
+    const { data, error } =
+      await supabaseClient.auth.getSession();
 
-    if (newPassword.length < 8) {
-      status.textContent = "Password must be at least 8 characters.";
+    if (error) throw error;
+    return data.session;
+  }
+
+  $("hq-login-button").addEventListener("click", async () => {
+    const email = $("hq-email").value.trim();
+    const password = $("hq-password").value;
+
+    if (!email || !password) {
+      setLoginStatus("Enter your email and password.", true);
       return;
     }
 
-    const { error } = await client.auth.updateUser({
-      password: newPassword
+    const button = $("hq-login-button");
+    button.disabled = true;
+    setLoginStatus("Signing in...");
+
+    try {
+      const { data, error } =
+        await supabaseClient.auth.signInWithPassword({
+          email,
+          password
+        });
+
+      if (error) throw error;
+
+      showAuthenticatedUI(data.session);
+      setLoginStatus("Login successful.");
+
+      await loadDashboard();
+    } catch (error) {
+      setLoginStatus(
+        "Login failed: " + (error.message || "Unknown error"),
+        true
+      );
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  $("hq-logout-button").addEventListener("click", async () => {
+    const button = $("hq-logout-button");
+    button.disabled = true;
+    setLoginStatus("Signing out...");
+
+    try {
+      const { error } = await supabaseClient.auth.signOut();
+      if (error) throw error;
+
+      showAuthenticatedUI(null);
+      setLoginStatus("Signed out successfully.");
+      $("hq-password").value = "";
+      $("ceo-task").value = "";
+      $("ceo-answer").textContent = "";
+    } catch (error) {
+      setLoginStatus(
+        "Logout failed: " + (error.message || "Unknown error"),
+        true
+      );
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  $("hq-forgot-password").addEventListener("click", async () => {
+    const email = $("hq-email").value.trim();
+
+    if (!email) {
+      setLoginStatus("Enter your email first.", true);
+      return;
+    }
+
+    setLoginStatus("Sending recovery email...");
+
+    try {
+      const { error } =
+        await supabaseClient.auth.resetPasswordForEmail(
+          email,
+          {
+            redirectTo:
+              "https://aiagentabdullah.github.io/abdullah-darwish-ai-company-hq/"
+          }
+        );
+
+      if (error) throw error;
+
+      setLoginStatus(
+        "Recovery email sent. Check your inbox."
+      );
+    } catch (error) {
+      setLoginStatus(
+        "Recovery failed: " + (error.message || "Unknown error"),
+        true
+      );
+    }
+  });
+
+  $("hq-update-password").addEventListener("click", async () => {
+    const password = $("hq-new-password").value;
+
+    if (password.length < 8) {
+      setLoginStatus(
+        "Password must be at least 8 characters.",
+        true
+      );
+      return;
+    }
+
+    const button = $("hq-update-password");
+    button.disabled = true;
+
+    try {
+      const { error } = await supabaseClient.auth.updateUser({
+        password
+      });
+
+      if (error) throw error;
+
+      setLoginStatus("Password updated successfully.");
+      $("hq-new-password").value = "";
+      $("hq-new-password-panel").style.display = "none";
+    } catch (error) {
+      setLoginStatus(
+        "Password update failed: " +
+        (error.message || "Unknown error"),
+        true
+      );
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  // Show password reset panel when Supabase redirects back.
+  supabaseClient.auth.onAuthStateChange((event, session) => {
+    showAuthenticatedUI(session);
+
+    if (event === "PASSWORD_RECOVERY") {
+      $("hq-new-password-panel").style.display = "block";
+      setLoginStatus("Enter your new password.");
+    }
+
+    if (event === "SIGNED_IN") {
+      setLoginStatus("Authenticated.");
+      loadDashboard();
+    }
+  });
+
+  // --------------------------------------------------
+  // EDGE FUNCTION REQUEST
+  // --------------------------------------------------
+
+  async function callHQ(payload) {
+    const { data: sessionData, error: sessionError } =
+      await supabaseClient.auth.getSession();
+
+    if (sessionError) throw sessionError;
+
+    const session = sessionData.session;
+
+    if (!session?.access_token) {
+      throw new Error("Your session has expired. Please sign in again.");
+    }
+
+    const { data, error } =
+      await supabaseClient.functions.invoke(
+        EDGE_FUNCTION,
+        { body: payload }
+      );
+
+    if (error) {
+      let message = error.message || "Server request failed.";
+
+      if (error.context) {
+        try {
+          const response = await error.context.json();
+          if (response?.error) message = response.error;
+          else if (response?.message) message = response.message;
+        } catch (_) {}
+      }
+
+      throw new Error(message);
+    }
+
+    if (data?.error) {
+      throw new Error(data.error);
+    }
+
+    return data || {};
+  }
+
+  // --------------------------------------------------
+  // DASHBOARD
+  // Expected backend action:
+  // { action: "dashboard" }
+  // --------------------------------------------------
+
+  async function loadDashboard() {
+    if (dashboardBusy) return;
+
+    if (!document.body.classList.contains("hq-authenticated")) {
+      return;
+    }
+
+    dashboardBusy = true;
+    setNotice("Refreshing company dashboard...");
+
+    try {
+      const data = await callHQ({ action: "dashboard" });
+
+      const dashboard = data.dashboard || data;
+
+      const agents =
+        dashboard.agents ||
+        dashboard.enabled_agents ||
+        [];
+
+      const approvals =
+        dashboard.pending_approvals ||
+        dashboard.approvals ||
+        [];
+
+      const activeTasks =
+        dashboard.active_tasks_count ??
+        dashboard.active_tasks ??
+        dashboard.activeTasks ??
+        0;
+
+      const pendingCount =
+        dashboard.pending_approvals_count ??
+        dashboard.pending_count ??
+        approvals.length;
+
+      const agentCount =
+        dashboard.enabled_agents_count ??
+        dashboard.agents_count ??
+        agents.length;
+
+      setText("agents-count", safeNumber(agentCount));
+      setText("tasks-count", safeNumber(activeTasks));
+      setText("approvals-count", safeNumber(pendingCount));
+
+      renderAgents(agents);
+      renderApprovals(approvals);
+
+      setText("database-state", "Connected");
+      setText("execution-state", "Available");
+
+      setNotice(
+        "Company systems connected. Dashboard data refreshed.",
+        "good"
+      );
+    } catch (error) {
+      setNotice(
+        "Dashboard connection failed: " +
+        (error.message || "Unknown error"),
+        "error"
+      );
+
+      setText("database-state", "Connection error");
+      setText("execution-state", "Unavailable");
+      $("agents-list").textContent =
+        "Unable to load agent information.";
+      $("approvals-list").textContent =
+        "Unable to load approvals.";
+    } finally {
+      dashboardBusy = false;
+    }
+  }
+
+  // --------------------------------------------------
+  // AGENTS
+  // --------------------------------------------------
+
+  function renderAgents(agents) {
+    const container = $("agents-list");
+    container.replaceChildren();
+
+    const byName = new Map();
+
+    if (Array.isArray(agents)) {
+      agents.forEach(agent => {
+        if (typeof agent === "string") {
+          byName.set(agent.toLowerCase(), {
+            name: agent,
+            enabled: true
+          });
+        } else if (agent && agent.name) {
+          byName.set(agent.name.toLowerCase(), agent);
+        }
+      });
+    }
+
+    AGENT_NAMES.forEach(name => {
+      const agent = byName.get(name.toLowerCase());
+      const row = document.createElement("div");
+      row.className = "item";
+
+      const label = document.createElement("b");
+      label.textContent = name;
+
+      const state = document.createElement("span");
+      state.className = "agent-status";
+
+      if (agent) {
+        const enabled = agent.enabled !== false;
+        state.textContent = enabled ? "ENABLED" : "DISABLED";
+        state.style.color = enabled ? "#53c99a" : "#ffc77d";
+      } else {
+        state.textContent = "NOT AVAILABLE";
+        state.style.color = "#9baac0";
+      }
+
+      row.append(label, state);
+      container.appendChild(row);
+    });
+  }
+
+  // --------------------------------------------------
+  // APPROVALS
+  // Expected backend actions:
+  // { action: "approve", approval_id, decision_notes }
+  // { action: "reject", approval_id, decision_notes }
+  // --------------------------------------------------
+
+  function renderApprovals(approvals) {
+    const container = $("approvals-list");
+    container.replaceChildren();
+
+    if (!Array.isArray(approvals) || approvals.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "muted";
+      empty.textContent = "No pending approvals.";
+      container.appendChild(empty);
+      return;
+    }
+
+    approvals.forEach(approval => {
+      const card = document.createElement("div");
+      card.className = "approval-card";
+
+      const title = document.createElement("div");
+      title.style.fontWeight = "bold";
+      title.style.marginBottom = "8px";
+      title.textContent =
+        approval.description ||
+        approval.title ||
+        "Approval request";
+
+      const badge = document.createElement("span");
+      badge.className = "pill";
+      badge.textContent =
+        approval.action_type || "Pending approval";
+
+      const details = document.createElement("p");
+      details.className = "muted";
+      details.textContent =
+        "Created: " +
+        (approval.created_at
+          ? new Date(approval.created_at).toLocaleString()
+          : "Date unavailable");
+
+      const actions = document.createElement("div");
+      actions.className = "approval-actions";
+
+      const approveButton = document.createElement("button");
+      approveButton.className = "green-btn";
+      approveButton.textContent = "Approve";
+
+      const rejectButton = document.createElement("button");
+      rejectButton.className = "red-btn";
+      rejectButton.textContent = "Reject";
+
+      approveButton.addEventListener("click", () => {
+        decideApproval(approval.id, "approve", approveButton, rejectButton);
+      });
+
+      rejectButton.addEventListener("click", () => {
+        decideApproval(approval.id, "reject", approveButton, rejectButton);
+      });
+
+      actions.append(approveButton, rejectButton);
+      card.append(title, badge, details, actions);
+      container.appendChild(card);
+    });
+  }
+
+  async function decideApproval(
+    approvalId,
+    decision,
+    approveButton,
+    rejectButton
+  ) {
+    if (!approvalId) {
+      setNotice("Approval ID is missing.", "error");
+      return;
+    }
+
+    const confirmed = window.confirm(
+      decision === "approve"
+        ? "Are you sure you want to approve this request?"
+        : "Are you sure you want to reject this request?"
+    );
+
+    if (!confirmed) return;
+
+    approveButton.disabled = true;
+    rejectButton.disabled = true;
+
+    try {
+      const notes = window.prompt(
+        "Decision notes (optional):",
+        ""
+      ) || "";
+
+      const result = await callHQ({
+        action: decision,
+        approval_id: approvalId,
+        decision_notes: notes
+      });
+
+      if (result.error) {
+        throw new Error(result.error);
+      }
+
+      setNotice(
+        decision === "approve"
+          ? "Approval recorded. Task execution has been requested."
+          : "Request rejected.",
+        "good"
+      );
+
+      await loadDashboard();
+    } catch (error) {
+      setNotice(
+        "Approval action failed: " +
+        (error.message || "Unknown error"),
+        "error"
+      );
+
+      approveButton.disabled = false;
+      rejectButton.disabled = false;
+    }
+  }
+
+  // --------------------------------------------------
+  // CEO TASK EXECUTION
+  // Expected backend action:
+  // { action: "run", task: "..." }
+  // --------------------------------------------------
+
+  $("ceo-run").addEventListener("click", async function () {
+    const task = $("ceo-task").value.trim();
+    const status = $("ceo-status");
+    const answer = $("ceo-answer");
+    const button = $("ceo-run");
+
+    if (!task) {
+      status.textContent = "اكتب المهمة أولاً.";
+      return;
+    }
+
+    if (task.length > 12000) {
+      status.textContent = "المهمة طويلة جدًا.";
+      return;
+    }
+
+    button.disabled = true;
+    status.textContent = "CEO يعمل على المهمة...";
+    answer.textContent = "";
+
+    try {
+      const data = await callHQ({
+        action: "run",
+        task
+      });
+
+      const awaitingApproval =
+        data.awaiting_human_approval === true ||
+        data.requires_approval === true ||
+        data.status === "awaiting_human_approval" ||
+        data.status === "blocked";
+
+      const resultText =
+        data.answer ||
+        data.result ||
+        data.output_summary ||
+        data.message ||
+        "";
+
+      answer.textContent =
+        typeof resultText === "string"
+          ? resultText
+          : JSON.stringify(resultText, null, 2);
+
+      if (awaitingApproval) {
+        status.textContent =
+          "المهمة تنتظر موافقة بشرية. راجع قسم Pending Approvals.";
+        setNotice(
+          "A task is waiting for human approval.",
+          ""
+        );
+      } else if (
+        data.status === "completed" ||
+        data.success === true ||
+        resultText
+      ) {
+        status.textContent = "اكتمل تنفيذ المهمة.";
+        setNotice("Task execution completed.", "good");
+      } else {
+        status.textContent =
+          data.message || "تم استلام المهمة من الخادم.";
+      }
+
+      await loadDashboard();
+    } catch (error) {
+      status.textContent =
+        "حدث خطأ: " + (error.message || "Unknown error");
+
+      setNotice(
+        "Task execution failed.",
+        "error"
+      );
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  // --------------------------------------------------
+  // REFRESH BUTTONS
+  // --------------------------------------------------
+
+  $("refreshBtn").addEventListener("click", loadDashboard);
+  $("refresh-approvals").addEventListener("click", loadDashboard);
+
+  // --------------------------------------------------
+  // LANGUAGE
+  // --------------------------------------------------
+
+  const translations = {
+    title:["مركز قيادة الشركة بالذكاء الاصطناعي","AI COMPANY HQ"],
+    subtitle:[
+      "شركتك. ثلاثة محركات أعمال. مركز قيادة واحد.",
+      "Your company. Three business engines. One command center."
+    ],
+    overview:["نظرة تنفيذية","Executive Overview"],
+    m1:["وحدات الأعمال","Business Units"],
+    m2:["وكلاء الذكاء الاصطناعي المفعّلون","Enabled AI Agents"],
+    m3:["المهام النشطة","Active Tasks"],
+    m4:["الموافقات المعلقة","Pending Approvals"],
+    units:["وحدات الأعمال","Business Units"],
+    u1:["خدمات العملاء والاستشارات والأتمتة.","Client services, consulting and automation."],
+    u2:["المشاريع والاستثمارات.","Business ventures and investments."],
+    u3:["المنتجات الرقمية والتطبيقات.","Digital products and applications."],
+    workforce:["فريق الذكاء الاصطناعي","AI Workforce"],
+    "approvals-title":["الموافقات المعلقة","Pending Approvals"],
+    command:["مركز القيادة","Command Center"],
+    t1:["المهام والمشاريع","Tasks & Projects"],
+    d1:["إدارة الأعمال والتنفيذ.","Manage work and delivery."],
+    t2:["الموافقات","Approvals"],
+    d2:["مراجعة الإجراءات الحساسة.","Review sensitive actions."],
+    t3:["المالية","Finance"],
+    d3:["الميزانيات والمصروفات.","Budgets and expenses."],
+    t4:["الأمن والتدقيق","Security & Audit"],
+    d4:["سجلات الوصول والعمليات.","Access and activity records."],
+    security:["حالة الأمان","Security Status"],
+    s1:["هيكل قاعدة البيانات","Database structure"],
+    s2:["جلسة تسجيل الدخول","Authenticated session"],
+    s3:["تشغيل الذكاء الاصطناعي","AI execution"],
+    s4:["اتصال قاعدة البيانات","Live database connection"],
+    s5:["مراجعة أمان الإنتاج","Production security review"],
+    "ceo-heading":["وكيل المدير التنفيذي | CEO Agent","CEO Agent | Executive Manager"],
+    "ceo-description":[
+      "أرسل المهمة إلى المدير التنفيذي، ويمكنه توزيعها على الوكلاء المتخصصين.",
+      "Submit a task to the CEO. The CEO may delegate it to specialist agents."
+    ]
+  };
+
+  function toggleLanguage() {
+    currentLanguage =
+      currentLanguage === "en" ? "ar" : "en";
+
+    const isArabic = currentLanguage === "ar";
+
+    document.documentElement.lang = currentLanguage;
+    document.documentElement.dir =
+      isArabic ? "rtl" : "ltr";
+
+    $("langBtn").textContent =
+      isArabic ? "English" : "العربية";
+
+    Object.entries(translations).forEach(([id, values]) => {
+      setText(id, values[isArabic ? 0 : 1]);
     });
 
-    status.textContent = error
-      ? "Update failed: " + error.message
-      : "Password updated successfully. You can sign in now.";
-  };
+    $("ceo-task").placeholder =
+      isArabic ? "اكتب المهمة هنا..." : "Enter your task here...";
+
+    $("ceo-run").textContent =
+      isArabic ? "تشغيل الوكيل" : "Run CEO Agent";
+
+    $("refreshBtn").textContent =
+      isArabic ? "تحديث" : "Refresh";
+
+    $("refresh-approvals").textContent =
+      isArabic ? "تحديث" : "Refresh";
+  }
+
+  $("langBtn").addEventListener("click", toggleLanguage);
+
+  // --------------------------------------------------
+  // INITIALIZATION
+  // --------------------------------------------------
+
+  async function initialize() {
+    try {
+      const session = await getCurrentSession();
+      showAuthenticatedUI(session);
+
+      if (session) {
+        await loadDashboard();
+      }
+    } catch (error) {
+      showAuthenticatedUI(null);
+      setLoginStatus(
+        "Session check failed: " +
+        (error.message || "Unknown error"),
+        true
+      );
+    }
+  }
+
+  initialize();
+
 })();
 </script>
 
-<!-- END SUPABASE LOGIN -->
-
-<section id="ceo-panel" style="max-width:600px;margin:25px auto;padding:20px;background:#131f31;color:white;border:1px solid #d8b56d;border-radius:14px;">
-  <h2>CEO Agent | وكيل المدير التنفيذي</h2>
-  <textarea id="ceo-task" placeholder="اكتب المهمة هنا..." style="width:100%;height:100px;padding:12px;"></textarea>
-  <button id="ceo-run" style="margin-top:12px;width:100%;padding:14px;">تشغيل الوكيل</button>
-  <p id="ceo-status"></p>
-  <div id="ceo-answer" style="white-space:pre-wrap;line-height:1.7;"></div>
-</section>
-
-<script>
-const ceoClient = window.supabase.createClient(
-  "https://opyecgqlpbbluyqvuoki.supabase.co",
-  "sb_publishable_1Nd2fwLLE0bi5Ji4_btmiQ_uxf9ottW"
-);
-
-document.getElementById("ceo-run").onclick = async function () {
-  const task = document.getElementById("ceo-task").value.trim();
-  const status = document.getElementById("ceo-status");
-  const answer = document.getElementById("ceo-answer");
-
-  if (!task) {
-    status.textContent = "اكتب المهمة أولاً";
-    return;
-  }
-
-  status.textContent = "CEO يعمل على المهمة...";
-  answer.textContent = "";
-  this.disabled = true;
-
-  try {
-    const { data, error } = await ceoClient.functions.invoke(
-      "smooth-endpoint",
-      { body: { agent: "CEO", task } }
-    );
-
-    if (error) throw error;
-
-    answer.textContent = data.answer || "لا توجد إجابة";
-    status.textContent = "اكتملت المهمة";
-  } catch (error) {
-    status.textContent = "حدث خطأ: " + error.message;
-  } finally {
-    this.disabled = false;
-  }
-};
-</script>
-
 </body>
-
 </html>
