@@ -723,78 +723,131 @@ footer{
   // { action: "dashboard" }
   // --------------------------------------------------
 
-  async function loadDashboard() {
-    if (dashboardBusy) return;
+ 
+async function loadDashboard() {
+  if (dashboardBusy) return;
 
-    if (!document.body.classList.contains("hq-authenticated")) {
-      return;
-    }
+  if (!document.body.classList.contains("hq-authenticated")) {
+    return;
+  }
 
-    dashboardBusy = true;
-    setNotice("Refreshing company dashboard...");
+  dashboardBusy = true;
+  setNotice("Refreshing company dashboard...");
 
-    try {
-      const data = await callHQ({ action: "dashboard" });
+  try {
+    const response = await callHQ({ action: "dashboard" });
 
-      const dashboard = data.dashboard || data;
+    const dashboard =
+      response.dashboard ||
+      response.data ||
+      response;
 
-      const agents =
-        dashboard.agents ||
-        dashboard.enabled_agents ||
-        [];
+    // Find approvals array from supported response fields
+    const approvalCandidates = [
+      dashboard.pending_approvals,
+      dashboard.approvals,
+      dashboard.pendingApprovalsList,
+      dashboard.pendingApprovals
+    ];
 
-      const approvals =
-        dashboard.pending_approvals ||
-        dashboard.approvals ||
-        [];
+    const approvals =
+      approvalCandidates.find(Array.isArray) || [];
 
-      const activeTasks =
-        dashboard.active_tasks_count ??
-        dashboard.active_tasks ??
-        dashboard.activeTasks ??
-        0;
+    // Read pending count independently
+    const countCandidates = [
+      dashboard.pending_approvals_count,
+      dashboard.pending_count,
+      dashboard.pendingApprovalsCount,
+      typeof dashboard.pendingApprovals === "number"
+        ? dashboard.pendingApprovals
+        : null
+    ];
 
-      const pendingCount =
-        dashboard.pending_approvals_count ??
-        dashboard.pending_count ??
-        approvals.length;
+    const pendingCount =
+      countCandidates.find(
+        value => value !== null && value !== undefined
+      ) ?? approvals.length;
 
-      const agentCount =
-        dashboard.enabled_agents_count ??
-        dashboard.agents_count ??
-        agents.length;
+    const agents =
+      dashboard.agents ||
+      dashboard.enabled_agents ||
+      dashboard.enabledAgents ||
+      [];
 
-      setText("agents-count", safeNumber(agentCount));
-      setText("tasks-count", safeNumber(activeTasks));
-      setText("approvals-count", safeNumber(pendingCount));
+    const activeTasks =
+      dashboard.active_tasks_count ??
+      (Array.isArray(dashboard.active_tasks)
+        ? dashboard.active_tasks.length
+        : dashboard.active_tasks) ??
+      dashboard.activeTasks ??
+      0;
 
-      renderAgents(agents);
-      renderApprovals(approvals);
+    const agentCount =
+      dashboard.enabled_agents_count ??
+      dashboard.agents_count ??
+      (Array.isArray(dashboard.enabledAgents)
+        ? dashboard.enabledAgents.length
+        : dashboard.enabledAgents) ??
+      agents.length;
 
-      setText("database-state", "Connected");
-      setText("execution-state", "Available");
+    setText("agents-count", safeNumber(agentCount));
+    setText("tasks-count", safeNumber(activeTasks));
+    setText("approvals-count", safeNumber(pendingCount));
 
+    renderAgents(agents);
+    renderApprovals(approvals);
+
+    setText("database-state", "Connected");
+    setText("execution-state", "Available");
+
+    if (safeNumber(pendingCount) > approvals.length) {
       setNotice(
-        "Company systems connected. Dashboard data refreshed.",
-        "good"
-      );
-    } catch (error) {
-      setNotice(
-        "Dashboard connection failed: " +
-        (error.message || "Unknown error"),
+        `Connected. ${pendingCount} pending approvals reported, but only ${approvals.length} records returned.`,
         "error"
       );
-
-      setText("database-state", "Connection error");
-      setText("execution-state", "Unavailable");
-      $("agents-list").textContent =
-        "Unable to load agent information.";
-      $("approvals-list").textContent =
-        "Unable to load approvals.";
-    } finally {
-      dashboardBusy = false;
+    } else {
+      setNotice(
+        `Company systems connected. ${approvals.length} pending approvals loaded.`,
+        "good"
+      );
     }
+
+    console.log("HQ Dashboard Diagnostic:", {
+      response,
+      dashboard,
+      approvalCount: pendingCount,
+      approvalsReturned: approvals.length,
+      approvalFields: {
+        pending_approvals: dashboard.pending_approvals,
+        approvals: dashboard.approvals,
+        pendingApprovalsList: dashboard.pendingApprovalsList,
+        pendingApprovals: dashboard.pendingApprovals
+      }
+    });
+
+  } catch (error) {
+    console.error("HQ Dashboard Error:", error);
+
+    setNotice(
+      "Dashboard connection failed: " +
+      (error.message || "Unknown error"),
+      "error"
+    );
+
+    setText("database-state", "Connection error");
+    setText("execution-state", "Unavailable");
+
+    $("agents-list").textContent =
+      "Unable to load agent information.";
+
+    $("approvals-list").textContent =
+      "Unable to load approvals.";
+
+  } finally {
+    dashboardBusy = false;
   }
+}
+
 
   // --------------------------------------------------
   // AGENTS
