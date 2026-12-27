@@ -27,6 +27,16 @@
 <div class="property-grid"><label>X (م)<input id="propX" type="number" step=".25"></label><label>Y (م)<input id="propY" type="number" step=".25"></label><label>العرض<input id="propW" type="number" min=".1" step=".1"></label><label>العمق<input id="propH" type="number" min=".1" step=".1"></label></div>
 <label>الخامة <select id="material"><option value="oak">خشب طبيعي</option><option value="stone">حجر فاتح</option><option value="fabric">قماش رملي</option><option value="glass">زجاج</option><option value="dark">فحمي</option><option value="white">أبيض</option></select></label>
 <hr><h3>الخامات والإضاءة في 3D</h3>
+<div class="pbr-library">
+<button id="loadPbr" type="button">✦ تحميل خامات واقعية PBR</button>
+<p id="pbrCredit">خامات CC0 مجانية من Poly Haven. يتطلب التحميل اتصالاً بالإنترنت.</p>
+<div class="pbr-links">
+<a href="https://polyhaven.com/a/wood_floor" target="_blank" rel="noopener">خشب الأرضيات</a>
+<a href="https://polyhaven.com/a/marble_01" target="_blank" rel="noopener">رخام</a>
+<a href="https://polyhaven.com/a/fabric_leather_01" target="_blank" rel="noopener">جلد المفروشات</a>
+<a href="https://polyhaven.com/a/white_plaster_02" target="_blank" rel="noopener">لياسة الجدران</a>
+<a href="https://polyhaven.com/a/concrete_floor_01" target="_blank" rel="noopener">خرسانة</a>
+</div><small>Powered by Poly Haven · CC0</small></div>
 <label>خامة الأرضية <select id="floorMaterial"><option value="wood">خشب دافئ</option><option value="marble">رخام فاتح</option><option value="concrete">خرسانة ناعمة</option><option value="tile">بلاط رملي</option></select></label>
 <label>لون الجدران <select id="wallMaterial"><option value="warm">أبيض دافئ</option><option value="sand">رملي</option><option value="cool">رمادي بارد</option><option value="dark">فحمي</option></select></label>
 <label>حرارة الإضاءة <select id="lightTemperature"><option value="warm">دافئة 2700K</option><option value="neutral" selected>محايدة 4000K</option><option value="cool">باردة 5500K</option></select></label>
