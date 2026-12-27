@@ -2,3 +2,8 @@
 input[type=range]{width:105px;accent-color:var(--gold)}input[type=checkbox]{width:auto;accent-color:var(--gold)}aside label.check-label{justify-content:flex-start;gap:10px}
 
 .style-picker{display:flex;align-items:center;gap:12px;margin:8px 0 12px;color:var(--muted);font-size:12px}.style-picker select{min-width:170px;width:auto;background:#0b1524;color:#f4f7fb}@media(max-width:520px){.style-picker{align-items:stretch;flex-direction:column;gap:6px}.style-picker select{width:100%}canvas{max-height:68vh}}
+
+#generateAlt{border-color:#8a9db4;background:#263a53}
+#generate{background:linear-gradient(135deg,#8d6d3f,#c39b5d);color:#101827;border-color:#d8b56d;font-weight:700}
+.actions #generateAlt{margin-inline-start:0}
+@media(max-width:520px){.actions #generate,.actions #generateAlt{width:100%;margin-inline-start:0}.actions #voice{width:100%}}
