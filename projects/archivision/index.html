@@ -25,6 +25,12 @@
 <hr><h3>خصائص العنصر المحدد</h3><p id="props">حدد عنصراً لعرض خصائصه.</p>
 <div class="property-grid"><label>X (م)<input id="propX" type="number" step=".25"></label><label>Y (م)<input id="propY" type="number" step=".25"></label><label>العرض<input id="propW" type="number" min=".1" step=".1"></label><label>العمق<input id="propH" type="number" min=".1" step=".1"></label></div>
 <label>الخامة <select id="material"><option value="oak">خشب طبيعي</option><option value="stone">حجر فاتح</option><option value="fabric">قماش رملي</option><option value="glass">زجاج</option><option value="dark">فحمي</option><option value="white">أبيض</option></select></label>
+<hr><h3>الخامات والإضاءة في 3D</h3>
+<label>خامة الأرضية <select id="floorMaterial"><option value="wood">خشب دافئ</option><option value="marble">رخام فاتح</option><option value="concrete">خرسانة ناعمة</option><option value="tile">بلاط رملي</option></select></label>
+<label>لون الجدران <select id="wallMaterial"><option value="warm">أبيض دافئ</option><option value="sand">رملي</option><option value="cool">رمادي بارد</option><option value="dark">فحمي</option></select></label>
+<label>حرارة الإضاءة <select id="lightTemperature"><option value="warm">دافئة 2700K</option><option value="neutral" selected>محايدة 4000K</option><option value="cool">باردة 5500K</option></select></label>
+<label>شدة الإضاءة <input id="lightIntensity" type="range" min=".5" max="3" step=".1" value="1.5"></label>
+<label class="check-label"><input id="showCeiling" type="checkbox"> إظهار السقف في المنظور</label>
 <hr><div class="tools utility"><button id="undo">↶ تراجع</button><button id="redo">↷ إعادة</button><button id="zoomIn">＋ تكبير</button><button id="zoomOut">－ تصغير</button><button id="clear">مسح المخطط</button><button id="svg">تصدير SVG</button><button id="json">تصدير JSON</button></div>
 <p class="hint">اسحب العناصر لتحريكها. غيّر أبعاد العنصر من حقول الخصائص. كل القياسات بالمتر.</p>
 </aside>
