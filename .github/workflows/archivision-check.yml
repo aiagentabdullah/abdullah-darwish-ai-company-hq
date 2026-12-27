@@ -6,7 +6,7 @@ on:
       - "tests/archivision-smoke.mjs"
       - ".github/workflows/archivision-check.yml"
   push:
-    branches: [main]
+    branches: ["**"]
     paths:
       - "projects/archivision/**"
       - "tests/archivision-smoke.mjs"
