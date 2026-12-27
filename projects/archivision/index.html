@@ -32,8 +32,8 @@
 <label>حرارة الإضاءة <select id="lightTemperature"><option value="warm">دافئة 2700K</option><option value="neutral" selected>محايدة 4000K</option><option value="cool">باردة 5500K</option></select></label>
 <label>شدة الإضاءة <input id="lightIntensity" type="range" min=".5" max="3" step=".1" value="1.5"></label>
 <label class="check-label"><input id="showCeiling" type="checkbox"> إظهار السقف في المنظور</label>
-<hr><div class="tools utility"><button id="undo">↶ تراجع</button><button id="redo">↷ إعادة</button><button id="zoomIn">＋ تكبير</button><button id="zoomOut">－ تصغير</button><button id="clear">مسح المخطط</button><button id="svg">تصدير SVG</button><button id="json">تصدير JSON</button></div>
-<p class="hint">اسحب العناصر لتحريكها. غيّر أبعاد العنصر من حقول الخصائص. كل القياسات بالمتر.</p>
+<hr><div class="tools utility"><button id="undo">↶ تراجع</button><button id="redo">↷ إعادة</button><button id="zoomIn">＋ تكبير</button><button id="zoomOut">－ تصغير</button><button id="clear">مسح المخطط</button><button id="svg">تصدير SVG</button><button id="json">تصدير JSON</button><button id="obj">تصدير نموذج Blender (OBJ)</button></div>
+<p class="hint">اسحب العناصر لتحريكها. غيّر أبعاد العنصر من حقول الخصائص. كل القياسات بالمتر. يمكنك تصدير نموذج OBJ مع ملف MTL واستيرادهما في Blender لمواصلة الإظهار والتطوير.</p>
 </aside>
 <section class="editor"><nav><button data-view="2d" class="active">مخطط 2D</button><button data-view="3d">منظور 3D</button><span id="state">جاهز</span></nav>
 <div id="plan"><canvas id="canvas" width="1200" height="850"></canvas></div><div id="stage" class="hidden"></div><footer id="notes">ابدأ بوصف المساحة أو أضف العناصر يدوياً.</footer></section>
