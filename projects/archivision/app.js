@@ -155,20 +155,70 @@ function makeSurfaceTexture(THREE,kind){
  const bumpCanvas=document.createElement("canvas");bumpCanvas.width=bumpCanvas.height=512;const bg=bumpCanvas.getContext("2d");bg.drawImage(c,0,0);const pixels=bg.getImageData(0,0,512,512);for(let p=0;p<pixels.data.length;p+=4){const y=.299*pixels.data[p]+.587*pixels.data[p+1]+.114*pixels.data[p+2];pixels.data[p]=pixels.data[p+1]=pixels.data[p+2]=y}bg.putImageData(pixels,0,0);const bump=new THREE.CanvasTexture(bumpCanvas);bump.wrapS=bump.wrapT=THREE.RepeatWrapping;bump.repeat.set(2,2);t.userData.bumpMap=bump;return t;
 }
 function surfaceProps(THREE,kind){const map=makeSurfaceTexture(THREE,kind);return{map,bumpMap:map.userData.bumpMap,bumpScale:kind==="marble" ? .035 : .075}}
+const pbrAssets={wood:"wood_floor",stone:"marble_01",fabric:"fabric_leather_01",wall:"white_plaster_02",concrete:"concrete_floor_01"};
+let pbrEnabled=false,pbrCache={},pbrLoadPromise=null;
+function findPbrUrl(node,pattern){
+ if(!node||typeof node!=="object")return null;
+ for(const [key,value] of Object.entries(node)){if(pattern.test(key)){const found=findAnyUrl(value);if(found)return found}}
+ for(const value of Object.values(node)){const found=findPbrUrl(value,pattern);if(found)return found}
+ return null;
+}
+function findAnyUrl(node){
+ if(!node||typeof node!=="object")return null;
+ if(typeof node.url==="string"&&/^https:\/\//.test(node.url))return node.url;
+ for(const value of Object.values(node)){const found=findAnyUrl(value);if(found)return found}
+ return null;
+}
+async function loadPolyHavenAsset(THREE,id){
+ const response=await fetch("https://api.polyhaven.com/files/"+encodeURIComponent(id),{mode:"cors",credentials:"omit",referrerPolicy:"origin"});
+ if(!response.ok)throw new Error("Poly Haven API HTTP "+response.status);
+ const files=await response.json();
+ const urls={
+  color:findPbrUrl(files,/^(diffuse|col|color)$/i)||findPbrUrl(files,/diffuse/i),
+  normal:findPbrUrl(files,/nor_gl|normal_gl|normal/i),
+  roughness:findPbrUrl(files,/^rough$|roughness/i)
+ };
+ if(!urls.color)throw new Error("لم يتم العثور على خريطة اللون لأصل "+id);
+ const loader=new THREE.TextureLoader();
+ const [map,normalMap,roughnessMap]=await Promise.all([
+  loader.loadAsync(urls.color),
+  urls.normal?loader.loadAsync(urls.normal):Promise.resolve(null),
+  urls.roughness?loader.loadAsync(urls.roughness):Promise.resolve(null)
+ ]);
+ map.colorSpace=THREE.SRGBColorSpace;
+ [map,normalMap,roughnessMap].filter(Boolean).forEach(texture=>{texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(2,2);texture.anisotropy=4});
+ return{map,normalMap,roughnessMap,source:"Poly Haven · "+id};
+}
+async function ensurePbrLibrary(THREE){
+ if(pbrCache.wood&&pbrCache.stone&&pbrCache.fabric&&pbrCache.wall)return pbrCache;
+ if(pbrLoadPromise)return pbrLoadPromise;
+ pbrLoadPromise=(async()=>{
+  const next={};
+  for(const key of ["wood","stone","fabric","wall"]){next[key]=await loadPolyHavenAsset(THREE,pbrAssets[key])}
+  pbrCache=next;return next;
+ })();
+ try{return await pbrLoadPromise}finally{pbrLoadPromise=null}
+}
+function materialSurface(THREE,kind,pbr){
+ const key=kind==="concrete"?"wall":kind;
+ const real=pbrEnabled&&pbr?.[key];
+ if(real)return{map:real.map,normalMap:real.normalMap||undefined,roughnessMap:real.roughnessMap||undefined,normalScale:new THREE.Vector2(.55,.55)};
+ return surfaceProps(THREE,kind);
+}
 function colorFor(i){return ({oak:0xffffff,stone:0xffffff,fabric:0xffffff,glass:0xffffff,dark:0xffffff,white:0xffffff})[i.material]||0xffffff}
 function visualSettings(){return{floor:$("floorMaterial").value,wall:$("wallMaterial").value,temperature:$("lightTemperature").value,intensity:Number($("lightIntensity").value)||1.5,ceiling:$("showCeiling").checked}}
 ["floorMaterial","wallMaterial","lightTemperature","lightIntensity","showCeiling"].forEach(id=>$(id).addEventListener("change",()=>{if(view==="3d")render3d();setState("تم تحديث الخامات والإضاءة")}));
-async function render3d(){const host=$("stage");if(threeCleanup){threeCleanup();threeCleanup=null}host.innerHTML="";try{const THREE=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"),{OrbitControls}=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js");const a=room(),v=visualSettings(),scene=new THREE.Scene();scene.background=new THREE.Color(0x18283b);const camera=new THREE.PerspectiveCamera(48,Math.max(1,host.clientWidth)/Math.max(1,host.clientHeight),.1,500);camera.position.set(a.w*1.25,a.h*2.7,a.d*1.35);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(host.clientWidth,host.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;host.append(renderer.domElement);const tempColor=({warm:0xffc58a,neutral:0xffe5c4,cool:0xc9ddff})[v.temperature]||0xffe5c4;scene.add(new THREE.HemisphereLight(tempColor,0x596777,.85*v.intensity));const sun=new THREE.DirectionalLight(tempColor,1.15*v.intensity);sun.position.set(a.w*.45,a.h*3,a.d*.4);sun.castShadow=true;scene.add(sun);const fillLight=new THREE.DirectionalLight(0xffffff,.32*v.intensity);fillLight.position.set(-a.w*.6,a.h*1.4,-a.d*.25);scene.add(fillLight);const floorKinds={wood:"wood",marble:"marble",concrete:"concrete",tile:"tile"};const floorKind=floorKinds[v.floor]||"wood";const floor=new THREE.Mesh(new THREE.PlaneGeometry(a.w,a.d),new THREE.MeshStandardMaterial({...surfaceProps(THREE,floorKind),color:0xffffff,roughness:v.floor==="marble"?.28:.82}));floor.rotation.x=-Math.PI/2;floor.position.set(a.w/2,0,a.d/2);floor.receiveShadow=true;scene.add(floor);
-const wallColors={warm:0xe9e3d8,sand:0xcbb99e,cool:0xcbd2d9,dark:0x535b65};const wallMat=new THREE.MeshStandardMaterial({color:wallColors[v.wall]||wallColors.warm,...surfaceProps(THREE,"concrete"),roughness:.88});const wall=(x,y,z,w,h,d)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),wallMat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m)};const t=.14,H=a.h;wall(a.w/2,H/2,0,a.w,H,t);wall(a.w/2,H/2,a.d,a.w,H,t);wall(0,H/2,a.d/2,t,H,a.d);wall(a.w,H/2,a.d/2,t,H,a.d);if(v.ceiling){const ceiling=new THREE.Mesh(new THREE.PlaneGeometry(a.w,a.d),new THREE.MeshStandardMaterial({color:wallColors[v.wall]||wallColors.warm,side:THREE.DoubleSide,roughness:.95}));ceiling.rotation.x=Math.PI/2;ceiling.position.set(a.w/2,H,a.d/2);scene.add(ceiling);}
-items.forEach(i=>{if(i.type==="wall"){const length=Math.hypot(i.w,i.h),angle=Math.atan2(i.h,i.w),m=new THREE.Mesh(new THREE.BoxGeometry(Math.max(.1,length),H*.85,i.thickness||.14),wallMat);m.position.set(i.x+i.w/2,H*.425,i.y+i.h/2);m.rotation.y=-angle;m.castShadow=true;m.receiveShadow=true;scene.add(m);return}const mat=new THREE.MeshStandardMaterial({color:i.type==="plant"?0x65936c:i.type==="window"?0x82c5d7:i.type==="door"?0x9b744f:colorFor(i),...surfaceProps(THREE,i.material==="oak"?"wood":i.material==="stone"?"marble":i.material==="fabric"?"fabric":"concrete"),roughness:i.material==="glass"?.2:i.material==="stone"?.32:.82,metalness:i.material==="glass"?.15:0});let height=i.type==="plant"?.75:i.type==="kitchen"?.9:i.type==="bed"?.45:i.type==="door"?H*.8:i.type==="window"?1.1:.65;const geom=new THREE.BoxGeometry(i.w,height,i.h);const mesh=new THREE.Mesh(geom,mat);mesh.position.set(i.x+i.w/2,height/2,i.y+i.h/2);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);
+async function render3d(){const host=$("stage");if(threeCleanup){threeCleanup();threeCleanup=null}host.innerHTML="";try{const THREE=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"),{OrbitControls}=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js");const a=room(),v=visualSettings(),scene=new THREE.Scene();const pbr=pbrEnabled?await ensurePbrLibrary(THREE):null;scene.background=new THREE.Color(0x18283b);const camera=new THREE.PerspectiveCamera(48,Math.max(1,host.clientWidth)/Math.max(1,host.clientHeight),.1,500);camera.position.set(a.w*1.25,a.h*2.7,a.d*1.35);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(host.clientWidth,host.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;host.append(renderer.domElement);const tempColor=({warm:0xffc58a,neutral:0xffe5c4,cool:0xc9ddff})[v.temperature]||0xffe5c4;scene.add(new THREE.HemisphereLight(tempColor,0x596777,.85*v.intensity));const sun=new THREE.DirectionalLight(tempColor,1.15*v.intensity);sun.position.set(a.w*.45,a.h*3,a.d*.4);sun.castShadow=true;scene.add(sun);const fillLight=new THREE.DirectionalLight(0xffffff,.32*v.intensity);fillLight.position.set(-a.w*.6,a.h*1.4,-a.d*.25);scene.add(fillLight);const floorKinds={wood:"wood",marble:"marble",concrete:"concrete",tile:"tile"};const floorKind=floorKinds[v.floor]||"wood";const floor=new THREE.Mesh(new THREE.PlaneGeometry(a.w,a.d),new THREE.MeshStandardMaterial({...materialSurface(THREE,floorKind,pbr),color:0xffffff,roughness:v.floor==="marble"?.28:.82}));floor.rotation.x=-Math.PI/2;floor.position.set(a.w/2,0,a.d/2);floor.receiveShadow=true;scene.add(floor);
+const wallColors={warm:0xe9e3d8,sand:0xcbb99e,cool:0xcbd2d9,dark:0x535b65};const wallMat=new THREE.MeshStandardMaterial({color:wallColors[v.wall]||wallColors.warm,...materialSurface(THREE,"wall",pbr),roughness:.88});const wall=(x,y,z,w,h,d)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),wallMat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m)};const t=.14,H=a.h;wall(a.w/2,H/2,0,a.w,H,t);wall(a.w/2,H/2,a.d,a.w,H,t);wall(0,H/2,a.d/2,t,H,a.d);wall(a.w,H/2,a.d/2,t,H,a.d);if(v.ceiling){const ceiling=new THREE.Mesh(new THREE.PlaneGeometry(a.w,a.d),new THREE.MeshStandardMaterial({color:wallColors[v.wall]||wallColors.warm,side:THREE.DoubleSide,roughness:.95}));ceiling.rotation.x=Math.PI/2;ceiling.position.set(a.w/2,H,a.d/2);scene.add(ceiling);}
+items.forEach(i=>{if(i.type==="wall"){const length=Math.hypot(i.w,i.h),angle=Math.atan2(i.h,i.w),m=new THREE.Mesh(new THREE.BoxGeometry(Math.max(.1,length),H*.85,i.thickness||.14),wallMat);m.position.set(i.x+i.w/2,H*.425,i.y+i.h/2);m.rotation.y=-angle;m.castShadow=true;m.receiveShadow=true;scene.add(m);return}const mat=new THREE.MeshStandardMaterial({color:i.type==="plant"?0x65936c:i.type==="window"?0x82c5d7:i.type==="door"?0x9b744f:colorFor(i),...materialSurface(THREE,i.material==="oak"?"wood":i.material==="stone"?"stone":i.material==="fabric"?"fabric":"wall",pbr),roughness:i.material==="glass"?.2:i.material==="stone"?.32:.82,metalness:i.material==="glass"?.15:0});let height=i.type==="plant"?.75:i.type==="kitchen"?.9:i.type==="bed"?.45:i.type==="door"?H*.8:i.type==="window"?1.1:.65;const geom=new THREE.BoxGeometry(i.w,height,i.h);const mesh=new THREE.Mesh(geom,mat);mesh.position.set(i.x+i.w/2,height/2,i.y+i.h/2);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);
  const detail=(geo,material,x,y,z)=>{const part=new THREE.Mesh(geo,material);part.position.set(x,y,z);part.castShadow=true;part.receiveShadow=true;scene.add(part)};
  if(i.type==="bed"){
-  const linen=new THREE.MeshStandardMaterial({...surfaceProps(THREE,"fabric"),color:0xffffff,roughness:.95});
+  const linen=new THREE.MeshStandardMaterial({...materialSurface(THREE,"fabric",pbr),color:0xffffff,roughness:.95});
   detail(new THREE.BoxGeometry(i.w*.88,.16,i.h*.72),linen,i.x+i.w/2,height+.07,i.y+i.h*.52);
   detail(new THREE.BoxGeometry(i.w*.36,.12,i.h*.22),new THREE.MeshStandardMaterial({color:0xf0ece4,roughness:1}),i.x+i.w*.28,height+.2,i.y+i.h*.18);
   detail(new THREE.BoxGeometry(i.w*.36,.12,i.h*.22),new THREE.MeshStandardMaterial({color:0xf0ece4,roughness:1}),i.x+i.w*.70,height+.2,i.y+i.h*.18);
  }else if(i.type==="sofa"){
-  const upholstery=new THREE.MeshStandardMaterial({map:makeSurfaceTexture(THREE,"fabric"),color:0xffffff,roughness:1});
+  const upholstery=new THREE.MeshStandardMaterial({...materialSurface(THREE,"fabric",pbr),color:0xffffff,roughness:1});
   detail(new THREE.BoxGeometry(i.w*.82,.18,i.h*.72),upholstery,i.x+i.w/2,height+.04,i.y+i.h*.57);
   detail(new THREE.BoxGeometry(i.w*.88,.55,.16),upholstery,i.x+i.w/2,height+.27,i.y+i.h*.92);
   detail(new THREE.BoxGeometry(.16,.48,i.h*.9),upholstery,i.x+.08,height+.22,i.y+i.h/2);
@@ -177,13 +227,22 @@ items.forEach(i=>{if(i.type==="wall"){const length=Math.hypot(i.w,i.h),angle=Mat
   const legMat=new THREE.MeshStandardMaterial({color:0x594431,roughness:.65});
   for(const dx of [.12,i.w-.12])for(const dz of [.12,i.h-.12])detail(new THREE.BoxGeometry(.07,.55,.07),legMat,i.x+dx,.275,i.y+dz);
  }else if(i.type==="kitchen"){
-  const top=new THREE.MeshStandardMaterial({...surfaceProps(THREE,"marble"),color:0xffffff,roughness:.28});
+  const top=new THREE.MeshStandardMaterial({...materialSurface(THREE,"stone",pbr),color:0xffffff,roughness:.28});
   detail(new THREE.BoxGeometry(i.w+.04,.08,i.h+.05),top,i.x+i.w/2,height+.05,i.y+i.h/2);
  }
 });
 const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(a.w/2,0,a.d/2);controls.enableDamping=true;const resize=()=>{if(!host.isConnected)return;camera.aspect=Math.max(1,host.clientWidth)/Math.max(1,host.clientHeight);camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight)};window.addEventListener("resize",resize);let frame;const loop=()=>{frame=requestAnimationFrame(loop);controls.update();renderer.render(scene,camera)};loop();threeCleanup=()=>{cancelAnimationFrame(frame);window.removeEventListener("resize",resize);controls.dispose();renderer.dispose();scene.traverse(o=>{o.geometry?.dispose?.();if(o.material){const materials=Array.isArray(o.material)?o.material:[o.material];materials.forEach(m=>{m.map?.dispose?.();m.bumpMap?.dispose?.();m.dispose?.()})}})}}catch(err){host.textContent="تعذر تشغيل عرض 3D. تحقق من اتصال الإنترنت ودعم WebGL.";console.error(err)}}
 function switchView(next){view=next;document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));$("plan").classList.toggle("hidden",view!=="2d");$("stage").classList.toggle("hidden",view!=="3d");if(view==="3d")render3d();else if(threeCleanup){threeCleanup();threeCleanup=null}}
 document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>switchView(b.dataset.view));
+const pbrButton=$("loadPbr");
+if(pbrButton)pbrButton.onclick=async()=>{
+ if(view!=="3d")switchView("3d");
+ pbrButton.disabled=true;setState("جارٍ تحميل خرائط PBR الحقيقية من Poly Haven...");
+ try{pbrEnabled=true;await render3d();setState("تم تحميل خرائط PBR الحقيقية من Poly Haven")}
+ catch(error){pbrEnabled=false;setState("تعذر تحميل المكتبة الخارجية. عادت الخامات المحلية: "+(error.message||"خطأ اتصال"));await render3d()}
+ finally{pbrButton.disabled=false}
+};
+
 try{const saved=JSON.parse(localStorage.getItem("archivision-v2")||"null");if(saved){$("brief").value=saved.brief||"";if(saved.room){roomState={w:Number(saved.room.w)||10,d:Number(saved.room.d)||12,h:Number(saved.room.h)||3};$("roomWidth").value=roomState.w;$("roomDepth").value=roomState.d;$("height").value=roomState.h}items=Array.isArray(saved.items)?saved.items:[];if(saved.visual){$("floorMaterial").value=saved.visual.floor||"wood";$("wallMaterial").value=saved.visual.wall||"warm";$("lightTemperature").value=saved.visual.temperature||"neutral";$("lightIntensity").value=saved.visual.intensity||1.5;$("showCeiling").checked=!!saved.visual.ceiling}}}catch(e){console.warn("تعذر استعادة المشروع المحفوظ",e)}
 draw();updateProps();$("fit").click();
 })();
