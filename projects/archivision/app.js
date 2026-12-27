@@ -166,6 +166,7 @@ function findPbrUrl(node,pattern){
 function findAnyUrl(node){
  if(!node||typeof node!=="object")return null;
  if(typeof node.url==="string"&&/^https:\/\//.test(node.url))return node.url;
+ if(node["1k"]){const preferred=findAnyUrl(node["1k"]);if(preferred)return preferred}
  for(const value of Object.values(node)){const found=findAnyUrl(value);if(found)return found}
  return null;
 }
