@@ -87,10 +87,10 @@ function generate(alternate=false){
  const kitchenW=Math.min(3.1,w*.34),kitchenD=.65;
  put("kitchen",flip?w-kitchenW-.25:.25,livingY,kitchenW,kitchenD,"مطبخ","stone");
  const diningW=Math.min(1.5,w*.18),diningY=Math.min(d-1.1,livingY+remaining*.34);
- put("table",(w-diningW)/2,diningY,diningW,.85,"منطقة طعام","stone");
- const sofaW=Math.min(2.6,w*.3),sofaY=Math.min(d-.95,livingY+remaining*.64);
- put("sofa",flip ? .35 : w-sofaW-.35,sofaY,sofaW,.9,"جلسة رئيسية","fabric");
- put("table",(w-1.05)/2,Math.min(d-.85,sofaY+.15),1.05,.65,"طاولة قهوة","stone");
+ put("table",flip?w-diningW-.2:.2,diningY,diningW,.85,"منطقة طعام","stone");
+ const sofaW=Math.min(2.6,w*.3),sofaY=Math.min(d-.95,livingY+remaining*.68),sofaX=flip?w-sofaW-.35:.35;
+ put("sofa",sofaX,sofaY,sofaW,.9,"جلسة رئيسية","fabric");
+ put("table",sofaX+(sofaW-1.05)/2,Math.max(livingY+1,sofaY-.9),1.05,.65,"طاولة قهوة","stone");
  // Main entrance and daylight openings are represented in plan; they remain editable objects.
  put("door",flip?w-.98:.18,d-.14,.8,.14,"مدخل رئيسي","oak");
  const windowCount=Math.max(1,Math.min(3,Math.floor(w/4)));
@@ -180,7 +180,7 @@ items.forEach(i=>{if(i.type==="wall"){const length=Math.hypot(i.w,i.h),angle=Mat
   detail(new THREE.BoxGeometry(i.w+.04,.08,i.h+.05),top,i.x+i.w/2,height+.05,i.y+i.h/2);
  }
 });
-const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(a.w/2,0,a.d/2);controls.enableDamping=true;const resize=()=>{if(!host.isConnected)return;camera.aspect=Math.max(1,host.clientWidth)/Math.max(1,host.clientHeight);camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight)};window.addEventListener("resize",resize);let frame;const loop=()=>{frame=requestAnimationFrame(loop);controls.update();renderer.render(scene,camera)};loop();threeCleanup=()=>{cancelAnimationFrame(frame);window.removeEventListener("resize",resize);controls.dispose();renderer.dispose();scene.traverse(o=>{o.geometry?.dispose?.();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}})}}catch(err){host.textContent="تعذر تشغيل عرض 3D. تحقق من اتصال الإنترنت ودعم WebGL.";console.error(err)}}
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(a.w/2,0,a.d/2);controls.enableDamping=true;const resize=()=>{if(!host.isConnected)return;camera.aspect=Math.max(1,host.clientWidth)/Math.max(1,host.clientHeight);camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight)};window.addEventListener("resize",resize);let frame;const loop=()=>{frame=requestAnimationFrame(loop);controls.update();renderer.render(scene,camera)};loop();threeCleanup=()=>{cancelAnimationFrame(frame);window.removeEventListener("resize",resize);controls.dispose();renderer.dispose();scene.traverse(o=>{o.geometry?.dispose?.();if(o.material){const materials=Array.isArray(o.material)?o.material:[o.material];materials.forEach(m=>{m.map?.dispose?.();m.bumpMap?.dispose?.();m.dispose?.()})}})}}catch(err){host.textContent="تعذر تشغيل عرض 3D. تحقق من اتصال الإنترنت ودعم WebGL.";console.error(err)}}
 function switchView(next){view=next;document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));$("plan").classList.toggle("hidden",view!=="2d");$("stage").classList.toggle("hidden",view!=="3d");if(view==="3d")render3d();else if(threeCleanup){threeCleanup();threeCleanup=null}}
 document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>switchView(b.dataset.view));
 try{const saved=JSON.parse(localStorage.getItem("archivision-v2")||"null");if(saved){$("brief").value=saved.brief||"";if(saved.room){roomState={w:Number(saved.room.w)||10,d:Number(saved.room.d)||12,h:Number(saved.room.h)||3};$("roomWidth").value=roomState.w;$("roomDepth").value=roomState.d;$("height").value=roomState.h}items=Array.isArray(saved.items)?saved.items:[];if(saved.visual){$("floorMaterial").value=saved.visual.floor||"wood";$("wallMaterial").value=saved.visual.wall||"warm";$("lightTemperature").value=saved.visual.temperature||"neutral";$("lightIntensity").value=saved.visual.intensity||1.5;$("showCeiling").checked=!!saved.visual.ceiling}}}catch(e){console.warn("تعذر استعادة المشروع المحفوظ",e)}
