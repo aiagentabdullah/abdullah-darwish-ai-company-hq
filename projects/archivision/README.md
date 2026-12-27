@@ -1,5 +1,16 @@
 # ArchiVision AI
 
-Standalone HQ architectural concept workspace. Includes text brief parsing, browser speech input, 2D canvas editing, undo/redo, zoom, deletion, Three.js preview, SVG/JSON export and local save.
+An Arabic-first, responsive architectural concept editor inside AI Company HQ.
 
-Limitations: concept prototype only, not CAD/BIM, structural engineering, validated dimensions, photometric simulation, IFC authoring or building-code review. Generation is heuristic. All plans require professional verification before construction. Browser speech recognition may use browser-vendor services; the app itself does not upload audio. Three.js is loaded from jsDelivr. No paid API is used.
+## Current capabilities
+- Arabic text brief with local rule-based starter layout (not an AI model).
+- Browser speech-to-text where supported by the browser.
+- Dimensioned rectangular room boundary with width, depth and ceiling-height controls.
+- 2D furniture/object placement, selection, drag-to-move, delete, undo/redo, zoom and editable object dimensions.
+- Per-object material presets.
+- 3D room preview whose floor and perimeter walls follow the room dimensions, with basic lights and shadows.
+- Local browser save, SVG plan export and JSON project export.
+- No paid API or paid service is used.
+
+## Limitations
+This is a concept visualization tool, not CAD/BIM, structural engineering, code-compliance checking, photometric simulation or a construction-ready plan. The room is currently a single rectangular shell; doors/windows and interior partitions are simplified symbols. The 3D furniture and materials are primitive preview geometry, not manufacturer-accurate assets. Speech recognition support and data handling depend on the browser. Three.js is loaded from jsDelivr, so the 3D view needs internet access. Verify dimensions, accessibility, fire egress, structure, MEP and local building requirements with qualified professionals before construction.
