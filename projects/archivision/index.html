@@ -11,8 +11,8 @@
 <section class="hero"><p>TEXT · VOICE · 2D · 3D</p><h1>صمّم مساحتك، وعدّلها، وشاهدها من كل زاوية</h1>
 <textarea id="brief" placeholder="مثال: صمم شقة 120 متر مربع، 3 غرف نوم، صالة مفتوحة ومطبخ، بطابع مودرن وألوان دافئة..."></textarea>
 <label class="style-picker">توجه التصميم <select id="designStyle"><option value="modern">مودرن هادئ</option><option value="luxury">فاخر معاصر</option><option value="minimal">مينيمال</option><option value="warm">طبيعي دافئ</option></select></label>
-<div class="actions"><button id="voice">🎙 وصف صوتي</button><span id="voice-status">الصوت يعتمد على دعم المتصفح وقد يستخدم خدمة التعرف التابعة له؛ لا توجد واجهة صوت مدفوعة مدمجة</span><button id="generate">✦ إنشاء توزيع أولي</button></div>
-<small>محرك التصميم الحالي محلي: يحلل المقاسات وينشئ اقتراح توزيع قابل للتحرير. لا يدّعي استخدام نموذج توليدي خارجي.</small></section>
+<div class="actions"><button id="voice">🎙 وصف صوتي</button><span id="voice-status">الصوت يعتمد على دعم المتصفح وقد يستخدم خدمة التعرف التابعة له؛ لا توجد واجهة صوت مدفوعة مدمجة</span><button id="generate">✦ إنشاء تصميم معماري</button><button id="generateAlt" type="button">◈ ابتكر توزيعاً بديلاً</button></div>
+<small>محرك تصميم تصوري محلي ينشئ مناطق نوم ومعيشة وطعام ومطبخ وفق الأبعاد وعدد الغرف. يمكن توليد بديل قابل للتحرير. لا يدّعي استخدام نموذج توليدي خارجي.</small></section>
 <div class="workspace">
 <aside><h2>أدوات التصميم</h2><p>اختر الأثاث وانقر لوضعه. لرسم جدار، اسحب من نقطة البداية إلى النهاية داخل الغرفة.</p>
 <div class="tools">
@@ -32,8 +32,8 @@
 <label>حرارة الإضاءة <select id="lightTemperature"><option value="warm">دافئة 2700K</option><option value="neutral" selected>محايدة 4000K</option><option value="cool">باردة 5500K</option></select></label>
 <label>شدة الإضاءة <input id="lightIntensity" type="range" min=".5" max="3" step=".1" value="1.5"></label>
 <label class="check-label"><input id="showCeiling" type="checkbox"> إظهار السقف في المنظور</label>
-<hr><div class="tools utility"><button id="undo">↶ تراجع</button><button id="redo">↷ إعادة</button><button id="zoomIn">＋ تكبير</button><button id="zoomOut">－ تصغير</button><button id="clear">مسح المخطط</button><button id="svg">تصدير SVG</button><button id="json">تصدير JSON</button></div>
-<p class="hint">اسحب العناصر لتحريكها. غيّر أبعاد العنصر من حقول الخصائص. كل القياسات بالمتر.</p>
+<hr><div class="tools utility"><button id="undo">↶ تراجع</button><button id="redo">↷ إعادة</button><button id="zoomIn">＋ تكبير</button><button id="zoomOut">－ تصغير</button><button id="clear">مسح المخطط</button><button id="svg">تصدير SVG</button><button id="json">تصدير JSON</button><button id="obj">تصدير نموذج Blender (OBJ)</button></div>
+<p class="hint">اسحب العناصر لتحريكها. غيّر أبعاد العنصر من حقول الخصائص. كل القياسات بالمتر. يمكنك تصدير نموذج OBJ مع ملف MTL واستيرادهما في Blender لمواصلة الإظهار والتطوير.</p>
 </aside>
 <section class="editor"><nav><button data-view="2d" class="active">مخطط 2D</button><button data-view="3d">منظور 3D</button><span id="state">جاهز</span></nav>
 <div id="plan"><canvas id="canvas" width="1200" height="850"></canvas></div><div id="stage" class="hidden"></div><footer id="notes">ابدأ بوصف المساحة أو أضف العناصر يدوياً.</footer></section>

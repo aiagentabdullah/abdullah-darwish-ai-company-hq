@@ -46,47 +46,96 @@ $("undo").onclick=()=>{if(history.length){future.push({items:clone(),room:room()
 $("redo").onclick=()=>{if(future.length){history.push({items:clone(),room:room()});const next=future.pop();items=next.items;roomState={...next.room};$("roomWidth").value=next.room.w;$("roomDepth").value=next.room.d;$("height").value=next.room.h;selected=null;draw();updateProps();setState("إعادة")}};
 $("zoomIn").onclick=()=>{zoom=Math.min(2,zoom+.1);draw()};$("zoomOut").onclick=()=>{zoom=Math.max(.55,zoom-.1);draw()};
 $("clear").onclick=()=>{if(confirm("هل تريد مسح جميع عناصر المخطط؟")){snapshot();items=[];selected=null;draw();updateProps();setState("مخطط فارغ")}};
+function normalizeDigits(value){return String(value).replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))} 
 function parseBrief(text){
- const clean=text.replace(/،/g," ").replace(/,/g,".");
- const dim=clean.match(/(\d+(?:\.\d+)?)\s*(?:متر)?\s*[×xX*]\s*(\d+(?:\.\d+)?)/i);
+ const clean=normalizeDigits(text).replace(/،/g," ").replace(/,/g,".").replace(/×/g,"x").replace(/\s+/g," ");
+ const dim=clean.match(/(\d+(?:\.\d+)?)\s*(?:متر)?\s*(?:x|X|\*|في)\s*(\d+(?:\.\d+)?)/i);
  if(dim){return{w:Number(dim[1]),d:Number(dim[2]),source:"dimensions"}}
- const areaMatch=clean.match(/(?:مساحة\s*)?(\d+(?:\.\d+)?)\s*(?:متر\s*مربع|مترمربع|م²|م2|sqm|sq\.?\s*m)/i);
- const area=areaMatch?Number(areaMatch[1]):120;
- const ratio=1.2,w=Math.sqrt(area*ratio),d=area/w;
- return{w,d,area,source:areaMatch?"area":"default"};
+ const areaMatch=clean.match(/(?:مساحة\s*|بمساحة\s*)?(\d+(?:\.\d+)?)\s*(?:متر\s*مربع|مترمربع|م²|م2|sqm|sq\.?\s*m)/i);
+ if(areaMatch){const area=Number(areaMatch[1]),ratio=1.15,w=Math.sqrt(area*ratio);return{w,d:area/w,area,source:"area"}}
+ const looseArea=clean.match(/(?:شقة|منزل|فيلا|مساحة)[^\d]{0,12}(\d+(?:\.\d+)?)\s*متر\b/i);
+ if(looseArea){const area=Number(looseArea[1]),w=Math.sqrt(area*1.15);return{w,d:area/w,area,source:"area"}}
+ return{w:10,d:12,source:"default"};
 }
-function generate(){
+function generate(alternate=false){
  const brief=$("brief").value.trim();if(!brief)return;
  const parsed=parseBrief(brief),w=Math.max(2,Math.min(40,parsed.w)),d=Math.max(2,Math.min(40,parsed.d));
- const bedroomsMatch=brief.match(/([1-6])\s*(?:غرف(?:ة)?\s*نوم|bedrooms?)/i);
+ const normalized=normalizeDigits(brief);
+ const bedroomsMatch=normalized.match(/([1-6])\s*(?:غرف(?:ة)?\s*نوم|غرف نوم|bedrooms?)/i);
  const bedrooms=bedroomsMatch?Number(bedroomsMatch[1]):(/أربع|اربعة|four/.test(brief)?4:/ثلاث|three/.test(brief)?3:/غرفتين|غرفتا نوم|two bedrooms/.test(brief)?2:2);
- const style=$("designStyle")?.value||"modern";
- snapshot();roomState={w,d,h:readRoomInputs().h};$("roomWidth").value=w.toFixed(2);$("roomDepth").value=d.toFixed(2);$("height").value=roomState.h;
+ const style=$("designStyle")?.value||"modern",flip=!!alternate;
+ const h=readRoomInputs().h;snapshot();roomState={w,d,h};$("roomWidth").value=w.toFixed(2);$("roomDepth").value=d.toFixed(2);$("height").value=h;
  items=[];
  const put=(type,x,y,ww,hh,label,material)=>{const maxX=Math.max(0,w-ww),maxY=Math.max(0,d-hh);items.push({id:String(Date.now()+Math.random()),type,x:snap(Math.max(0,Math.min(x,maxX))),y:snap(Math.max(0,Math.min(y,maxY))),w:ww,h:hh,material:material||"oak",label:label||type})};
- const sleepW=Math.min(2.4,Math.max(1.8,w*.22)),sleepH=1.9;
- const cols=Math.min(2,bedrooms),rows=Math.ceil(bedrooms/cols),gap=.35,zoneW=Math.min(w*.58,cols*sleepW+(cols+1)*gap),zoneD=Math.min(d*.62,rows*(sleepH+1.25)+gap);
- for(let n=0;n<bedrooms;n++){const col=n%cols,row=Math.floor(n/cols);put("bed",gap+col*(sleepW+gap),gap+row*(sleepH+1.25),sleepW,sleepH,"سرير "+(n+1),style==="luxury"?"fabric":"oak")}
- if(w>5.5&&d>5.5){
-  const splitX=Math.min(w-2.2,Math.max(3.2,zoneW+.35));
-  if(splitX<w-.5)put("wall",splitX,0,0,d*.72,"فاصل منطقة النوم","white");
-  put("sofa",Math.min(w-2.5,splitX+.35),Math.min(d-1.1,d*.56),2.25,.9,"أريكة","fabric");
-  put("table",Math.min(w-1.3,splitX+.65),Math.min(d-1,d*.69),1.1,.7,"طاولة وسط","stone");
-  put("kitchen",Math.max(0,w-2.5),.2,2.3,.65,"مطبخ","stone");
- }else{
-  put("sofa",.3,Math.max(.3,d*.55),Math.min(2.2,w-0.6),.8,"أريكة","fabric");
-  put("table",Math.max(.2,w*.55),Math.max(.3,d*.55),Math.min(1,w-.4),.65,"طاولة","stone");
+ const wall=(x,y,ww,hh)=>put("wall",x,y,ww,hh,"قاطع داخلي","white");
+ const cols=bedrooms<=3?bedrooms:2,rows=Math.ceil(bedrooms/cols);
+ const roomW=w/cols,zoneD=Math.min(d*.58,Math.max(3.4,Math.min(4.8,d*.42))),roomD=zoneD/rows;
+ // Bedroom suite: each sleeping room gets a distinct bay and a real partition line.
+ for(let col=1;col<cols;col++)wall(col*roomW,0,0,zoneD);
+ for(let row=1;row<rows;row++)for(let col=0;col<cols;col++)wall(col*roomW,row*roomD,roomW,0);
+ wall(0,zoneD,w,0);
+ for(let n=0;n<bedrooms;n++){
+  const col=n%cols,row=Math.floor(n/cols),bx=col*roomW,by=row*roomD;
+  const bedW=Math.max(.65,Math.min(1.8,roomW-.25)),bedD=Math.max(.65,Math.min(2,roomD-.5));
+  const bedX=bx+(roomW-bedW)/2+(flip ? .18 : 0),bedY=by+Math.min(.35,Math.max(.1,roomD-bedD-.12));
+  put("bed",Math.min(bx+roomW-bedW-.12,bedX),Math.min(by+roomD-bedD-.25,bedY),bedW,bedD,"سرير غرفة "+(n+1),style==="luxury"?"fabric":"oak");
+  if(roomW>1.45&&roomD>2.2)put("table",bx+.12,Math.max(by+.12,by+roomD-.55),Math.min(.42,roomW*.18),.38,"كومدينة","oak");
+  put("door",Math.max(bx+.25,bx+roomW*.5-.42),Math.max(0,by+roomD-.12),.84,.12,"باب غرفة النوم","oak");
  }
- put("window",Math.max(.3,w/2-.8),.02,Math.min(1.6,w*.3),.12,"نافذة","glass");
- put("door",.2,Math.max(.2,d-.15),.9,.12,"باب","oak");
- put("plant",Math.max(.1,w-.8),Math.max(.1,d-.8),.5,.5,"نبات","fabric");
- selected=null;draw();updateProps();$("notes").textContent="تصميم تصوري بأسلوب "+({modern:"مودرن هادئ",luxury:"فاخر معاصر",minimal:"مينيمال",warm:"طبيعي دافئ"}[style]||"مودرن")+" · "+w.toFixed(2)+" × "+d.toFixed(2)+" م · مساحة "+(w*d).toFixed(2)+" م² · "+bedrooms+" غرف نوم. هذا اقتراح أولي قابل للتحرير، وليس مخططاً تنفيذياً.";setState("تم إنشاء تصور أولي بمقاسات مضبوطة");if(view==="3d")render3d();
+ // Shared living zone: circulation remains clear between kitchen, dining and lounge.
+ const livingY=zoneD+.25,remaining=d-livingY;
+ const kitchenW=Math.min(3.1,w*.34),kitchenD=.65;
+ put("kitchen",flip?w-kitchenW-.25:.25,livingY,kitchenW,kitchenD,"مطبخ","stone");
+ const diningW=Math.min(1.5,w*.18),diningY=Math.min(d-1.1,livingY+remaining*.34);
+ put("table",flip?w-diningW-.2:.2,diningY,diningW,.85,"منطقة طعام","stone");
+ const sofaW=Math.min(2.6,w*.3),sofaY=Math.min(d-.95,livingY+remaining*.68),sofaX=flip?w-sofaW-.35:.35;
+ put("sofa",sofaX,sofaY,sofaW,.9,"جلسة رئيسية","fabric");
+ put("table",sofaX+(sofaW-1.05)/2,Math.max(livingY+1,sofaY-.9),1.05,.65,"طاولة قهوة","stone");
+ // Main entrance and daylight openings are represented in plan; they remain editable objects.
+ put("door",flip?w-.98:.18,d-.14,.8,.14,"مدخل رئيسي","oak");
+ const windowCount=Math.max(1,Math.min(3,Math.floor(w/4)));
+ for(let n=0;n<windowCount;n++)put("window",(w/windowCount)*(n+.5)-.55,.02,1.1,.12,"نافذة","glass");
+ put("plant",flip ? .2 : w-.72,d-.72,.5,.5,"نبات داخلي","fabric");
+ selected=null;draw();updateProps();
+ const area=w*d,styleName=({modern:"مودرن هادئ",luxury:"فاخر معاصر",minimal:"مينيمال",warm:"طبيعي دافئ"}[style]||"مودرن");
+ $("notes").textContent="مقترح "+(alternate?"بديل ":"")+"· "+styleName+" · "+w.toFixed(2)+" × "+d.toFixed(2)+" م · "+area.toFixed(2)+" م² · "+bedrooms+" غرف نوم · توزيع مناطق النوم والمعيشة والطعام والمطبخ. راجع الحركة والأبواب والنوافذ قبل اعتماد المخطط.";
+ setState("تم إنشاء توزيع معماري تصوري");if(view==="3d")render3d();
 }
-$("generate").onclick=generate;
+$("generate").onclick=()=>generate(false);const altButton=$("generateAlt");if(altButton)altButton.onclick=()=>generate(true);
 $("voice").onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$("voice-status").textContent="التعرف الصوتي غير مدعوم في هذا المتصفح.";return}if(recognition){recognition.stop();return}recognition=new SR();recognition.lang="ar-SA";recognition.interimResults=true;$("voice-status").textContent="جارٍ الاستماع...";recognition.onresult=e=>{let s="";for(let n=e.resultIndex;n<e.results.length;n++)s+=e.results[n][0].transcript;$("brief").value=s};recognition.onerror=e=>$("voice-status").textContent="تعذر التعرف على الصوت: "+e.error;recognition.onend=()=>{recognition=null;$("voice-status").textContent="اكتمل تحويل الصوت إلى نص";if($("brief").value.trim())generate()};recognition.start()};
 function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 $("svg").onclick=()=>{const a=room(),parts=items.map(i=>i.type==="wall"?'<line x1="'+(40+i.x*45)+'" y1="'+(40+i.y*45)+'" x2="'+(40+(i.x+i.w)*45)+'" y2="'+(40+(i.y+i.h)*45)+'" stroke="#34465a" stroke-width="7"/>':'<rect x="'+(40+i.x*45)+'" y="'+(40+i.y*45)+'" width="'+(i.w*45)+'" height="'+(i.h*45)+'" rx="3" fill="'+(colors[i.type]||"#bbb")+'" stroke="#26394e"/>').join("");download("archivision-plan.svg",'<svg xmlns="http://www.w3.org/2000/svg" width="'+(80+a.w*45)+'" height="'+(80+a.d*45)+'"><rect x="40" y="40" width="'+(a.w*45)+'" height="'+(a.d*45)+'" fill="#f7f4ee" stroke="#26394e" stroke-width="8"/>'+parts+'</svg>',"image/svg+xml")};
 $("json").onclick=()=>download("archivision-project.json",JSON.stringify({version:2,brief:$("brief").value,room:room(),items,visual:visualSettings()},null,2),"application/json");
+function exportOBJ(){
+ const a=room(),H=a.h,objLines=[];
+ let index=1;
+ const box=(name,mat,x,y,z,w,h,d)=>{
+  if(w<=0||h<=0||d<=0)return;
+  const v=[[x,y,z],[x+w,y,z],[x+w,y+h,z],[x,y+h,z],[x,y,z+d],[x+w,y,z+d],[x+w,y+h,z+d],[x,y+h,z+d]];
+  const start=index;objLines.push("o "+name,"usemtl "+mat);v.forEach(p=>objLines.push("v "+p.map(n=>n.toFixed(4)).join(" ")));
+  const fs=[[1,4,3,2],[5,6,7,8],[1,2,6,5],[2,3,7,6],[3,4,8,7],[4,1,5,8]];
+  fs.forEach(face=>objLines.push("f "+face.map(n=>n+start-1).join(" ")));index+=8;
+ };
+ box("Floor","stone",0,-.08,0,a.w,.08,a.d);
+ box("NorthWall","white",0,0,0,a.w,H,.14);box("SouthWall","white",0,0,a.d-.14,a.w,H,.14);
+ box("WestWall","white",0,0,0,.14,H,a.d);box("EastWall","white",a.w-.14,0,0,.14,H,a.d);
+ items.forEach((i,n)=>{
+  const mat=i.type==="plant"?"green":(i.material==="stone"?"stone":i.material==="fabric"?"fabric":i.material==="glass"?"glass":i.material==="white"?"white":"oak");
+  if(i.type==="wall"){
+   if(Math.abs(i.w)>=Math.abs(i.h))box("Partition_"+n,mat,i.x,0,Math.max(0,i.y-.06),Math.max(.08,i.w),H*.82,.12);
+   else box("Partition_"+n,mat,Math.max(0,i.x-.06),0,i.y,.12,H*.82,Math.max(.08,i.h));
+   return;
+  }
+  const height=i.type==="bed"?.42:i.type==="sofa"?.68:i.type==="kitchen"?.9:i.type==="plant"?.55:i.type==="door"?H*.8:i.type==="window"?1.05:i.type==="chair"?.48:.72;
+  box((i.label||i.type).replace(/\s+/g,"_")+"_"+n,mat,i.x,0,i.y,i.w,height,i.h);
+ });
+ const mtl=["newmtl oak","Kd .48 .31 .18","Pr .72","", "newmtl stone","Kd .72 .69 .62","Pr .6","", "newmtl fabric","Kd .72 .66 .57","Pr .95","", "newmtl glass","Kd .35 .68 .78","d .55","Pr .15","", "newmtl white","Kd .88 .86 .81","Pr .8","", "newmtl green","Kd .25 .43 .29","Pr .9",""].join("\n");
+ const obj=["mtllib archivision-materials.mtl",...objLines].join("\n");
+ download("archivision-blender-model.obj",obj,"text/plain");download("archivision-materials.mtl",mtl,"text/plain");
+ setState("تم تصدير نموذج OBJ وملف المواد لاستيرادهما في Blender");
+}
+$("obj").onclick=exportOBJ;
+
 $("save").onclick=()=>{localStorage.setItem("archivision-v2",JSON.stringify({brief:$("brief").value,room:room(),items,visual:visualSettings()}));setState("تم الحفظ على هذا الجهاز")};
 function makeSurfaceTexture(THREE,kind){
  const c=document.createElement("canvas");c.width=512;c.height=512;const g=c.getContext("2d");
@@ -102,17 +151,19 @@ function makeSurfaceTexture(THREE,kind){
  }else{
   fill("#c9c5bd");for(let n=0;n<1800;n++){const x=(n*73)%512,y=(n*137)%512;g.fillStyle=n%2?"rgba(255,255,255,.08)":"rgba(60,60,60,.045)";g.fillRect(x,y,2,2)}
  }
- const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);return t;
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);
+ const bumpCanvas=document.createElement("canvas");bumpCanvas.width=bumpCanvas.height=512;const bg=bumpCanvas.getContext("2d");bg.drawImage(c,0,0);const pixels=bg.getImageData(0,0,512,512);for(let p=0;p<pixels.data.length;p+=4){const y=.299*pixels.data[p]+.587*pixels.data[p+1]+.114*pixels.data[p+2];pixels.data[p]=pixels.data[p+1]=pixels.data[p+2]=y}bg.putImageData(pixels,0,0);const bump=new THREE.CanvasTexture(bumpCanvas);bump.wrapS=bump.wrapT=THREE.RepeatWrapping;bump.repeat.set(2,2);t.userData.bumpMap=bump;return t;
 }
+function surfaceProps(THREE,kind){const map=makeSurfaceTexture(THREE,kind);return{map,bumpMap:map.userData.bumpMap,bumpScale:kind==="marble" ? .035 : .075}}
 function colorFor(i){return ({oak:0xffffff,stone:0xffffff,fabric:0xffffff,glass:0xffffff,dark:0xffffff,white:0xffffff})[i.material]||0xffffff}
 function visualSettings(){return{floor:$("floorMaterial").value,wall:$("wallMaterial").value,temperature:$("lightTemperature").value,intensity:Number($("lightIntensity").value)||1.5,ceiling:$("showCeiling").checked}}
 ["floorMaterial","wallMaterial","lightTemperature","lightIntensity","showCeiling"].forEach(id=>$(id).addEventListener("change",()=>{if(view==="3d")render3d();setState("تم تحديث الخامات والإضاءة")}));
-async function render3d(){const host=$("stage");if(threeCleanup){threeCleanup();threeCleanup=null}host.innerHTML="";try{const THREE=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"),{OrbitControls}=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js");const a=room(),v=visualSettings(),scene=new THREE.Scene();scene.background=new THREE.Color(0x18283b);const camera=new THREE.PerspectiveCamera(48,Math.max(1,host.clientWidth)/Math.max(1,host.clientHeight),.1,500);camera.position.set(a.w*1.25,a.h*2.7,a.d*1.35);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(host.clientWidth,host.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;host.append(renderer.domElement);const tempColor=({warm:0xffc58a,neutral:0xffe5c4,cool:0xc9ddff})[v.temperature]||0xffe5c4;scene.add(new THREE.HemisphereLight(tempColor,0x596777,.85*v.intensity));const sun=new THREE.DirectionalLight(tempColor,1.15*v.intensity);sun.position.set(a.w*.45,a.h*3,a.d*.4);sun.castShadow=true;scene.add(sun);const floorKinds={wood:"wood",marble:"marble",concrete:"concrete",tile:"tile"};const floorKind=floorKinds[v.floor]||"wood";const floor=new THREE.Mesh(new THREE.PlaneGeometry(a.w,a.d),new THREE.MeshStandardMaterial({map:makeSurfaceTexture(THREE,floorKind),color:0xffffff,roughness:v.floor==="marble"?.28:.82}));floor.rotation.x=-Math.PI/2;floor.position.set(a.w/2,0,a.d/2);floor.receiveShadow=true;scene.add(floor);
-const wallColors={warm:0xe9e3d8,sand:0xcbb99e,cool:0xcbd2d9,dark:0x535b65};const wallMat=new THREE.MeshStandardMaterial({color:wallColors[v.wall]||wallColors.warm,map:makeSurfaceTexture(THREE,"concrete"),roughness:.88});const wall=(x,y,z,w,h,d)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),wallMat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m)};const t=.14,H=a.h;wall(a.w/2,H/2,0,a.w,H,t);wall(a.w/2,H/2,a.d,a.w,H,t);wall(0,H/2,a.d/2,t,H,a.d);wall(a.w,H/2,a.d/2,t,H,a.d);if(v.ceiling){const ceiling=new THREE.Mesh(new THREE.PlaneGeometry(a.w,a.d),new THREE.MeshStandardMaterial({color:wallColors[v.wall]||wallColors.warm,side:THREE.DoubleSide,roughness:.95}));ceiling.rotation.x=Math.PI/2;ceiling.position.set(a.w/2,H,a.d/2);scene.add(ceiling);}
-items.forEach(i=>{if(i.type==="wall"){const length=Math.hypot(i.w,i.h),angle=Math.atan2(i.h,i.w),m=new THREE.Mesh(new THREE.BoxGeometry(Math.max(.1,length),H*.85,i.thickness||.14),wallMat);m.position.set(i.x+i.w/2,H*.425,i.y+i.h/2);m.rotation.y=-angle;m.castShadow=true;m.receiveShadow=true;scene.add(m);return}const mat=new THREE.MeshStandardMaterial({color:i.type==="plant"?0x65936c:i.type==="window"?0x82c5d7:i.type==="door"?0x9b744f:colorFor(i),map:makeSurfaceTexture(THREE,i.material==="oak"?"wood":i.material==="stone"?"marble":i.material==="fabric"?"fabric":"concrete"),roughness:i.material==="glass"?.2:i.material==="stone"?.32:.82,metalness:i.material==="glass"?.15:0});let height=i.type==="plant"?.75:i.type==="kitchen"?.9:i.type==="bed"?.45:i.type==="door"?H*.8:i.type==="window"?1.1:.65;const geom=new THREE.BoxGeometry(i.w,height,i.h);const mesh=new THREE.Mesh(geom,mat);mesh.position.set(i.x+i.w/2,height/2,i.y+i.h/2);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);
+async function render3d(){const host=$("stage");if(threeCleanup){threeCleanup();threeCleanup=null}host.innerHTML="";try{const THREE=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"),{OrbitControls}=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js");const a=room(),v=visualSettings(),scene=new THREE.Scene();scene.background=new THREE.Color(0x18283b);const camera=new THREE.PerspectiveCamera(48,Math.max(1,host.clientWidth)/Math.max(1,host.clientHeight),.1,500);camera.position.set(a.w*1.25,a.h*2.7,a.d*1.35);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(host.clientWidth,host.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;host.append(renderer.domElement);const tempColor=({warm:0xffc58a,neutral:0xffe5c4,cool:0xc9ddff})[v.temperature]||0xffe5c4;scene.add(new THREE.HemisphereLight(tempColor,0x596777,.85*v.intensity));const sun=new THREE.DirectionalLight(tempColor,1.15*v.intensity);sun.position.set(a.w*.45,a.h*3,a.d*.4);sun.castShadow=true;scene.add(sun);const fillLight=new THREE.DirectionalLight(0xffffff,.32*v.intensity);fillLight.position.set(-a.w*.6,a.h*1.4,-a.d*.25);scene.add(fillLight);const floorKinds={wood:"wood",marble:"marble",concrete:"concrete",tile:"tile"};const floorKind=floorKinds[v.floor]||"wood";const floor=new THREE.Mesh(new THREE.PlaneGeometry(a.w,a.d),new THREE.MeshStandardMaterial({...surfaceProps(THREE,floorKind),color:0xffffff,roughness:v.floor==="marble"?.28:.82}));floor.rotation.x=-Math.PI/2;floor.position.set(a.w/2,0,a.d/2);floor.receiveShadow=true;scene.add(floor);
+const wallColors={warm:0xe9e3d8,sand:0xcbb99e,cool:0xcbd2d9,dark:0x535b65};const wallMat=new THREE.MeshStandardMaterial({color:wallColors[v.wall]||wallColors.warm,...surfaceProps(THREE,"concrete"),roughness:.88});const wall=(x,y,z,w,h,d)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),wallMat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m)};const t=.14,H=a.h;wall(a.w/2,H/2,0,a.w,H,t);wall(a.w/2,H/2,a.d,a.w,H,t);wall(0,H/2,a.d/2,t,H,a.d);wall(a.w,H/2,a.d/2,t,H,a.d);if(v.ceiling){const ceiling=new THREE.Mesh(new THREE.PlaneGeometry(a.w,a.d),new THREE.MeshStandardMaterial({color:wallColors[v.wall]||wallColors.warm,side:THREE.DoubleSide,roughness:.95}));ceiling.rotation.x=Math.PI/2;ceiling.position.set(a.w/2,H,a.d/2);scene.add(ceiling);}
+items.forEach(i=>{if(i.type==="wall"){const length=Math.hypot(i.w,i.h),angle=Math.atan2(i.h,i.w),m=new THREE.Mesh(new THREE.BoxGeometry(Math.max(.1,length),H*.85,i.thickness||.14),wallMat);m.position.set(i.x+i.w/2,H*.425,i.y+i.h/2);m.rotation.y=-angle;m.castShadow=true;m.receiveShadow=true;scene.add(m);return}const mat=new THREE.MeshStandardMaterial({color:i.type==="plant"?0x65936c:i.type==="window"?0x82c5d7:i.type==="door"?0x9b744f:colorFor(i),...surfaceProps(THREE,i.material==="oak"?"wood":i.material==="stone"?"marble":i.material==="fabric"?"fabric":"concrete"),roughness:i.material==="glass"?.2:i.material==="stone"?.32:.82,metalness:i.material==="glass"?.15:0});let height=i.type==="plant"?.75:i.type==="kitchen"?.9:i.type==="bed"?.45:i.type==="door"?H*.8:i.type==="window"?1.1:.65;const geom=new THREE.BoxGeometry(i.w,height,i.h);const mesh=new THREE.Mesh(geom,mat);mesh.position.set(i.x+i.w/2,height/2,i.y+i.h/2);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);
  const detail=(geo,material,x,y,z)=>{const part=new THREE.Mesh(geo,material);part.position.set(x,y,z);part.castShadow=true;part.receiveShadow=true;scene.add(part)};
  if(i.type==="bed"){
-  const linen=new THREE.MeshStandardMaterial({map:makeSurfaceTexture(THREE,"fabric"),color:0xffffff,roughness:.95});
+  const linen=new THREE.MeshStandardMaterial({...surfaceProps(THREE,"fabric"),color:0xffffff,roughness:.95});
   detail(new THREE.BoxGeometry(i.w*.88,.16,i.h*.72),linen,i.x+i.w/2,height+.07,i.y+i.h*.52);
   detail(new THREE.BoxGeometry(i.w*.36,.12,i.h*.22),new THREE.MeshStandardMaterial({color:0xf0ece4,roughness:1}),i.x+i.w*.28,height+.2,i.y+i.h*.18);
   detail(new THREE.BoxGeometry(i.w*.36,.12,i.h*.22),new THREE.MeshStandardMaterial({color:0xf0ece4,roughness:1}),i.x+i.w*.70,height+.2,i.y+i.h*.18);
@@ -126,11 +177,11 @@ items.forEach(i=>{if(i.type==="wall"){const length=Math.hypot(i.w,i.h),angle=Mat
   const legMat=new THREE.MeshStandardMaterial({color:0x594431,roughness:.65});
   for(const dx of [.12,i.w-.12])for(const dz of [.12,i.h-.12])detail(new THREE.BoxGeometry(.07,.55,.07),legMat,i.x+dx,.275,i.y+dz);
  }else if(i.type==="kitchen"){
-  const top=new THREE.MeshStandardMaterial({map:makeSurfaceTexture(THREE,"marble"),color:0xffffff,roughness:.28});
+  const top=new THREE.MeshStandardMaterial({...surfaceProps(THREE,"marble"),color:0xffffff,roughness:.28});
   detail(new THREE.BoxGeometry(i.w+.04,.08,i.h+.05),top,i.x+i.w/2,height+.05,i.y+i.h/2);
  }
 });
-const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(a.w/2,0,a.d/2);controls.enableDamping=true;const resize=()=>{if(!host.isConnected)return;camera.aspect=Math.max(1,host.clientWidth)/Math.max(1,host.clientHeight);camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight)};window.addEventListener("resize",resize);let frame;const loop=()=>{frame=requestAnimationFrame(loop);controls.update();renderer.render(scene,camera)};loop();threeCleanup=()=>{cancelAnimationFrame(frame);window.removeEventListener("resize",resize);controls.dispose();renderer.dispose();scene.traverse(o=>{o.geometry?.dispose?.();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}})}}catch(err){host.textContent="تعذر تشغيل عرض 3D. تحقق من اتصال الإنترنت ودعم WebGL.";console.error(err)}}
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(a.w/2,0,a.d/2);controls.enableDamping=true;const resize=()=>{if(!host.isConnected)return;camera.aspect=Math.max(1,host.clientWidth)/Math.max(1,host.clientHeight);camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight)};window.addEventListener("resize",resize);let frame;const loop=()=>{frame=requestAnimationFrame(loop);controls.update();renderer.render(scene,camera)};loop();threeCleanup=()=>{cancelAnimationFrame(frame);window.removeEventListener("resize",resize);controls.dispose();renderer.dispose();scene.traverse(o=>{o.geometry?.dispose?.();if(o.material){const materials=Array.isArray(o.material)?o.material:[o.material];materials.forEach(m=>{m.map?.dispose?.();m.bumpMap?.dispose?.();m.dispose?.()})}})}}catch(err){host.textContent="تعذر تشغيل عرض 3D. تحقق من اتصال الإنترنت ودعم WebGL.";console.error(err)}}
 function switchView(next){view=next;document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));$("plan").classList.toggle("hidden",view!=="2d");$("stage").classList.toggle("hidden",view!=="3d");if(view==="3d")render3d();else if(threeCleanup){threeCleanup();threeCleanup=null}}
 document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>switchView(b.dataset.view));
 try{const saved=JSON.parse(localStorage.getItem("archivision-v2")||"null");if(saved){$("brief").value=saved.brief||"";if(saved.room){roomState={w:Number(saved.room.w)||10,d:Number(saved.room.d)||12,h:Number(saved.room.h)||3};$("roomWidth").value=roomState.w;$("roomDepth").value=roomState.d;$("height").value=roomState.h}items=Array.isArray(saved.items)?saved.items:[];if(saved.visual){$("floorMaterial").value=saved.visual.floor||"wood";$("wallMaterial").value=saved.visual.wall||"warm";$("lightTemperature").value=saved.visual.temperature||"neutral";$("lightIntensity").value=saved.visual.intensity||1.5;$("showCeiling").checked=!!saved.visual.ceiling}}}catch(e){console.warn("تعذر استعادة المشروع المحفوظ",e)}
