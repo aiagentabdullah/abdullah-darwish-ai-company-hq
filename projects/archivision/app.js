@@ -1,6 +1,18 @@
 (()=>{"use strict";
 const $=id=>document.getElementById(id),canvas=$("canvas"),ctx=canvas.getContext("2d");
 const UNIT=58,ORIGIN=92,colors={bed:"#c9b9a4",sofa:"#b99a78",table:"#9b7654",chair:"#a98766",kitchen:"#b7b8b2",plant:"#6f9875",door:"#9c7654",window:"#6eb5c8",wall:"#34465a"};
+const designPalettes={
+ modern:{bed:"#c9b9a4",sofa:"#b99a78",table:"#9b7654",chair:"#a98766",kitchen:"#b7b8b2",plant:"#6f9875",door:"#9c7654",window:"#6eb5c8",wall:"#34465a"},
+ luxury:{bed:"#a58b75",sofa:"#765b4c",table:"#4b3024",chair:"#9b8065",kitchen:"#3d4653",plant:"#536e55",door:"#4b3024",window:"#8ab9c9",wall:"#c5a15d"},
+ minimal:{bed:"#d7d2c8",sofa:"#c9c4b8",table:"#b9aa92",chair:"#c4bba9",kitchen:"#e2ded5",plant:"#879b83",door:"#b9aa92",window:"#a9c8cf",wall:"#b7b9b6"},
+ warm:{bed:"#c1ad8e",sofa:"#a4a184",table:"#8d603e",chair:"#9b805e",kitchen:"#c5b59d",plant:"#64745c",door:"#8d603e",window:"#8eb9bb",wall:"#82755f"}
+};
+function applyDesignPalette(){
+ const palette=designPalettes[$("designStyle")?.value||"modern"]||designPalettes.modern;
+ Object.assign(colors,palette);
+}
+$("designStyle").addEventListener("change",()=>{applyDesignPalette();draw();if(view==="3d")render3d();setState("تم تطبيق الهوية اللونية للتصميم")});
+
 let items=[],tool="select",selected=null,zoom=1,history=[],future=[],view="2d",recognition=null,drag=null,wallPreview=null,threeCleanup=null,roomState={w:10,d:12,h:3},importedGlbBuffer=null,importedGlbName="";
 const readRoomInputs=()=>({w:Math.min(40,Math.max(2,Number($("roomWidth").value)||10)),d:Math.min(40,Math.max(2,Number($("roomDepth").value)||12)),h:Math.min(8,Math.max(2,Number($("height").value)||3))});const room=()=>({...roomState});
 const clone=()=>JSON.parse(JSON.stringify(items));
@@ -207,10 +219,10 @@ function materialSurface(THREE,kind,pbr){
  return surfaceProps(THREE,kind);
 }
 function colorFor(i){return ({oak:0xffffff,stone:0xffffff,fabric:0xffffff,glass:0xffffff,dark:0xffffff,white:0xffffff})[i.material]||0xffffff}
-function visualSettings(){return{floor:$("floorMaterial").value,wall:$("wallMaterial").value,temperature:$("lightTemperature").value,intensity:Number($("lightIntensity").value)||1.5,ceiling:$("showCeiling").checked}}
+function visualSettings(){return{style:$("designStyle").value,floor:$("floorMaterial").value,wall:$("wallMaterial").value,temperature:$("lightTemperature").value,intensity:Number($("lightIntensity").value)||1.5,ceiling:$("showCeiling").checked}}
 ["floorMaterial","wallMaterial","lightTemperature","lightIntensity","showCeiling"].forEach(id=>$(id).addEventListener("change",()=>{if(view==="3d")render3d();setState("تم تحديث الخامات والإضاءة")}));
-async function render3d(){const host=$("stage");if(threeCleanup){threeCleanup();threeCleanup=null}host.innerHTML="";try{const THREE=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"),{OrbitControls}=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js");const a=room(),v=visualSettings(),scene=new THREE.Scene();const pbr=pbrEnabled?await ensurePbrLibrary(THREE):null;scene.background=new THREE.Color(0x18283b);const camera=new THREE.PerspectiveCamera(48,Math.max(1,host.clientWidth)/Math.max(1,host.clientHeight),.1,500);camera.position.set(a.w*1.25,a.h*2.7,a.d*1.35);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(host.clientWidth,host.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;host.append(renderer.domElement);const tempColor=({warm:0xffc58a,neutral:0xffe5c4,cool:0xc9ddff})[v.temperature]||0xffe5c4;scene.add(new THREE.HemisphereLight(tempColor,0x596777,.85*v.intensity));const sun=new THREE.DirectionalLight(tempColor,1.15*v.intensity);sun.position.set(a.w*.45,a.h*3,a.d*.4);sun.castShadow=true;scene.add(sun);const fillLight=new THREE.DirectionalLight(0xffffff,.32*v.intensity);fillLight.position.set(-a.w*.6,a.h*1.4,-a.d*.25);scene.add(fillLight);const floorKinds={wood:"wood",marble:"marble",concrete:"concrete",tile:"tile"};const floorKind=floorKinds[v.floor]||"wood";const floor=new THREE.Mesh(new THREE.PlaneGeometry(a.w,a.d),new THREE.MeshStandardMaterial({...materialSurface(THREE,floorKind,pbr),color:0xffffff,roughness:v.floor==="marble"?.28:.82}));floor.rotation.x=-Math.PI/2;floor.position.set(a.w/2,0,a.d/2);floor.receiveShadow=true;if(pbr?.[floorKind]){const tileSize=floorKind==="wood"?1.7:floorKind==="concrete"?2:1.5;[pbr[floorKind].map,pbr[floorKind].normalMap,pbr[floorKind].roughnessMap].filter(Boolean).forEach(texture=>texture.repeat.set(Math.max(1,a.w/tileSize),Math.max(1,a.d/tileSize)))}scene.add(floor);
-const wallColors={warm:0xe9e3d8,sand:0xcbb99e,cool:0xcbd2d9,dark:0x535b65};const wallMat=new THREE.MeshStandardMaterial({color:wallColors[v.wall]||wallColors.warm,...materialSurface(THREE,"wall",pbr),roughness:.88});const wall=(x,y,z,w,h,d)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),wallMat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m)};const t=.14,H=a.h;wall(a.w/2,H/2,0,a.w,H,t);wall(a.w/2,H/2,a.d,a.w,H,t);wall(0,H/2,a.d/2,t,H,a.d);wall(a.w,H/2,a.d/2,t,H,a.d);if(v.ceiling){const ceiling=new THREE.Mesh(new THREE.PlaneGeometry(a.w,a.d),new THREE.MeshStandardMaterial({color:wallColors[v.wall]||wallColors.warm,side:THREE.DoubleSide,roughness:.95}));ceiling.rotation.x=Math.PI/2;ceiling.position.set(a.w/2,H,a.d/2);scene.add(ceiling);}
+async function render3d(){const host=$("stage");if(threeCleanup){threeCleanup();threeCleanup=null}host.innerHTML="";try{const THREE=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"),{OrbitControls}=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js");const a=room(),v=visualSettings(),scene=new THREE.Scene();const palette=({modern:{wall:0xe9e3d8,wood:0x9a7552,fabric:0xc3b19c,metal:0x9b8b72,accent:0x8a9b9a},luxury:{wall:0xe4ded3,wood:0x4b3024,fabric:0x9b806a,metal:0xc4a15a,accent:0x263a50},minimal:{wall:0xf2f0eb,wood:0xc9b99d,fabric:0xd7d2c8,metal:0x9a9a94,accent:0xaaaaa0},warm:{wall:0xe6d9c3,wood:0x8d603e,fabric:0xa4a184,metal:0x826e50,accent:0x64745c}})[v.style]||{wall:0xe9e3d8,wood:0x9a7552,fabric:0xc3b19c,metal:0x9b8b72,accent:0x8a9b9a};const pbr=pbrEnabled?await ensurePbrLibrary(THREE):null;scene.background=new THREE.Color(0x18283b);const camera=new THREE.PerspectiveCamera(48,Math.max(1,host.clientWidth)/Math.max(1,host.clientHeight),.1,500);camera.position.set(a.w*1.25,a.h*2.7,a.d*1.35);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(host.clientWidth,host.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;host.append(renderer.domElement);const tempColor=({warm:0xffc58a,neutral:0xffe5c4,cool:0xc9ddff})[v.temperature]||0xffe5c4;scene.add(new THREE.HemisphereLight(tempColor,0x596777,.85*v.intensity));const sun=new THREE.DirectionalLight(tempColor,1.15*v.intensity);sun.position.set(a.w*.45,a.h*3,a.d*.4);sun.castShadow=true;scene.add(sun);const fillLight=new THREE.DirectionalLight(0xffffff,.32*v.intensity);fillLight.position.set(-a.w*.6,a.h*1.4,-a.d*.25);scene.add(fillLight);const floorKinds={wood:"wood",marble:"marble",concrete:"concrete",tile:"tile"};const floorKind=floorKinds[v.floor]||"wood";const floor=new THREE.Mesh(new THREE.PlaneGeometry(a.w,a.d),new THREE.MeshStandardMaterial({...materialSurface(THREE,floorKind,pbr),color:0xffffff,roughness:v.floor==="marble"?.28:.82}));floor.rotation.x=-Math.PI/2;floor.position.set(a.w/2,0,a.d/2);floor.receiveShadow=true;if(pbr?.[floorKind]){const tileSize=floorKind==="wood"?1.7:floorKind==="concrete"?2:1.5;[pbr[floorKind].map,pbr[floorKind].normalMap,pbr[floorKind].roughnessMap].filter(Boolean).forEach(texture=>texture.repeat.set(Math.max(1,a.w/tileSize),Math.max(1,a.d/tileSize)))}scene.add(floor);
+const wallColors={warm:0xe9e3d8,sand:0xcbb99e,cool:0xcbd2d9,dark:0x535b65};const wallMat=new THREE.MeshStandardMaterial({color:wallColors[v.wall]||palette.wall,...materialSurface(THREE,"wall",pbr),roughness:.88});const wall=(x,y,z,w,h,d)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),wallMat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m)};const t=.14,H=a.h;wall(a.w/2,H/2,0,a.w,H,t);wall(a.w/2,H/2,a.d,a.w,H,t);wall(0,H/2,a.d/2,t,H,a.d);wall(a.w,H/2,a.d/2,t,H,a.d);if(v.ceiling){const ceiling=new THREE.Mesh(new THREE.PlaneGeometry(a.w,a.d),new THREE.MeshStandardMaterial({color:wallColors[v.wall]||wallColors.warm,side:THREE.DoubleSide,roughness:.95}));ceiling.rotation.x=Math.PI/2;ceiling.position.set(a.w/2,H,a.d/2);scene.add(ceiling);}
 const fixtureMetal=new THREE.MeshStandardMaterial({color:0xc5a56d,metalness:.78,roughness:.24});
 const diffuser=new THREE.MeshStandardMaterial({color:0xffe8bd,emissive:0xffd18a,emissiveIntensity:.45,roughness:.3});
 const lampCount=Math.max(2,Math.min(4,Math.floor(a.w/3)));
@@ -220,12 +232,12 @@ for(let n=0;n<lampCount;n++){
  const glow=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.025,20),diffuser);glow.position.set(lx,H-.065,lz);scene.add(glow);
  const point=new THREE.PointLight(tempColor,.42*v.intensity,Math.max(3,Math.min(a.w,a.d)*.8),2);point.position.set(lx,H-.18,lz);scene.add(point);
 }
-items.forEach(i=>{if(i.type==="wall"){const length=Math.hypot(i.w,i.h),angle=Math.atan2(i.h,i.w),m=new THREE.Mesh(new THREE.BoxGeometry(Math.max(.1,length),H*.85,i.thickness||.14),wallMat);m.position.set(i.x+i.w/2,H*.425,i.y+i.h/2);m.rotation.y=-angle;m.castShadow=true;m.receiveShadow=true;scene.add(m);return}const surfaceKind=i.material==="oak"?"wood":i.material==="stone"?"stone":i.material==="fabric"?"fabric":"wall";const surface=["plant","window","door"].includes(i.type)?surfaceProps(THREE,"concrete"):materialSurface(THREE,surfaceKind,pbr);const mat=new THREE.MeshStandardMaterial({color:i.type==="plant"?0x65936c:i.type==="window"?0x82c5d7:i.type==="door"?0x9b744f:colorFor(i),...surface,roughness:i.material==="glass"?.2:i.material==="stone"?.32:.82,metalness:i.material==="glass"?.15:0});let height=i.type==="plant"?.75:i.type==="kitchen"?.9:i.type==="bed"?.45:i.type==="door"?H*.8:i.type==="window"?1.1:.65;const geom=new THREE.BoxGeometry(i.w,height,i.h);const mesh=new THREE.Mesh(geom,mat);mesh.position.set(i.x+i.w/2,height/2,i.y+i.h/2);mesh.castShadow=true;mesh.receiveShadow=true;if(i.type!=="plant")scene.add(mesh);
+items.forEach(i=>{if(i.type==="wall"){const length=Math.hypot(i.w,i.h),angle=Math.atan2(i.h,i.w),m=new THREE.Mesh(new THREE.BoxGeometry(Math.max(.1,length),H*.85,i.thickness||.14),wallMat);m.position.set(i.x+i.w/2,H*.425,i.y+i.h/2);m.rotation.y=-angle;m.castShadow=true;m.receiveShadow=true;scene.add(m);return}const surfaceKind=i.material==="oak"?"wood":i.material==="stone"?"stone":i.material==="fabric"?"fabric":"wall";const surface=["plant","window","door"].includes(i.type)?surfaceProps(THREE,"concrete"):materialSurface(THREE,surfaceKind,pbr);const mat=new THREE.MeshStandardMaterial({color:i.type==="plant"?0x65936c:i.type==="window"?0x82c5d7:i.type==="door"?palette.wood:i.material==="oak"?palette.wood:i.material==="fabric"?palette.fabric:i.material==="stone"?0xd6d0c4:palette.accent,...surface,roughness:i.material==="glass"?.2:i.material==="stone"?.32:.82,metalness:i.material==="glass"?.15:0});let height=i.type==="plant"?.75:i.type==="kitchen"?.9:i.type==="bed"?.45:i.type==="door"?H*.8:i.type==="window"?1.1:.65;const geom=new THREE.BoxGeometry(i.w,height,i.h);const mesh=new THREE.Mesh(geom,mat);mesh.position.set(i.x+i.w/2,height/2,i.y+i.h/2);mesh.castShadow=true;mesh.receiveShadow=true;if(i.type!=="plant")scene.add(mesh);
  const detail=(geo,material,x,y,z)=>{const part=new THREE.Mesh(geo,material);part.position.set(x,y,z);part.castShadow=true;part.receiveShadow=true;scene.add(part)};
  if(i.type==="bed"){
   const linen=new THREE.MeshStandardMaterial({...materialSurface(THREE,"fabric",pbr),color:0xffffff,roughness:.95});
   detail(new THREE.BoxGeometry(i.w*.88,.16,i.h*.72),linen,i.x+i.w/2,height+.07,i.y+i.h*.52);
-  detail(new THREE.BoxGeometry(i.w*.96,.82,.1),new THREE.MeshStandardMaterial({color:0x795b43,roughness:.72}),i.x+i.w/2,.86,i.y+.06);
+  detail(new THREE.BoxGeometry(i.w*.96,.82,.1),new THREE.MeshStandardMaterial({color:palette.wood,roughness:.72}),i.x+i.w/2,.86,i.y+.06);
   const bedLeg=new THREE.MeshStandardMaterial({color:0x5a4230,roughness:.62});for(const dx of [.12,i.w-.12])for(const dz of [.12,i.h-.12])detail(new THREE.BoxGeometry(.07,.35,.07),bedLeg,i.x+dx,.175,i.y+dz);
   detail(new THREE.BoxGeometry(i.w*.36,.12,i.h*.22),new THREE.MeshStandardMaterial({color:0xf0ece4,roughness:1}),i.x+i.w*.28,height+.2,i.y+i.h*.18);
   detail(new THREE.BoxGeometry(i.w*.36,.12,i.h*.22),new THREE.MeshStandardMaterial({color:0xf0ece4,roughness:1}),i.x+i.w*.70,height+.2,i.y+i.h*.18);
@@ -236,19 +248,19 @@ items.forEach(i=>{if(i.type==="wall"){const length=Math.hypot(i.w,i.h),angle=Mat
   detail(new THREE.BoxGeometry(i.w*.88,.55,.16),upholstery,i.x+i.w/2,height+.27,i.y+i.h*.92);
   detail(new THREE.BoxGeometry(.16,.48,i.h*.9),upholstery,i.x+.08,height+.22,i.y+i.h/2);
   detail(new THREE.BoxGeometry(.16,.48,i.h*.9),upholstery,i.x+i.w-.08,height+.22,i.y+i.h/2);
-  const cushionMat=new THREE.MeshStandardMaterial({color:0xd4c4ae,roughness:1});for(let n=0;n<Math.min(3,Math.max(2,Math.floor(i.w/.75)));n++)detail(new THREE.BoxGeometry(i.w*.22,.25,.13),cushionMat,i.x+i.w*(.2+n*.29),height+.32,i.y+i.h*.66);
-  const sofaLeg=new THREE.MeshStandardMaterial({color:0x513b2a,roughness:.55});for(const dx of [.16,i.w-.16])for(const dz of [.12,i.h-.12])detail(new THREE.CylinderGeometry(.035,.045,.22,10),sofaLeg,i.x+dx,.11,i.y+dz);
+  const cushionMat=new THREE.MeshStandardMaterial({color:palette.accent,roughness:1});for(let n=0;n<Math.min(3,Math.max(2,Math.floor(i.w/.75)));n++)detail(new THREE.BoxGeometry(i.w*.22,.25,.13),cushionMat,i.x+i.w*(.2+n*.29),height+.32,i.y+i.h*.66);
+  const sofaLeg=new THREE.MeshStandardMaterial({color:palette.wood,roughness:.55});for(const dx of [.16,i.w-.16])for(const dz of [.12,i.h-.12])detail(new THREE.CylinderGeometry(.035,.045,.22,10),sofaLeg,i.x+dx,.11,i.y+dz);
  }else if(i.type==="table"){
-  const legMat=new THREE.MeshStandardMaterial({color:0x594431,roughness:.65});
+  const legMat=new THREE.MeshStandardMaterial({color:palette.wood,roughness:.65});
   for(const dx of [.12,i.w-.12])for(const dz of [.12,i.h-.12])detail(new THREE.BoxGeometry(.07,.55,.07),legMat,i.x+dx,.275,i.y+dz);
-  detail(new THREE.BoxGeometry(i.w*.42,.025,.025),new THREE.MeshStandardMaterial({color:0x9c805c,metalness:.5,roughness:.4}),i.x+i.w/2,.52,i.y+i.h*.08);
+  detail(new THREE.BoxGeometry(i.w*.42,.025,.025),new THREE.MeshStandardMaterial({color:palette.metal,metalness:.5,roughness:.4}),i.x+i.w/2,.52,i.y+i.h*.08);
  }else if(i.type==="door"){
-  const panelMat=new THREE.MeshStandardMaterial({color:0xb18a5e,roughness:.62});
+  const panelMat=new THREE.MeshStandardMaterial({color:palette.wood,roughness:.62});
   detail(new THREE.BoxGeometry(i.w*.72,H*.66,.035),panelMat,i.x+i.w/2,H*.43,i.y+i.h+.025);
-  const metal=new THREE.MeshStandardMaterial({color:0xc8a45f,metalness:.85,roughness:.22});
+  const metal=new THREE.MeshStandardMaterial({color:palette.metal,metalness:.85,roughness:.22});
   detail(new THREE.SphereGeometry(.045,14,10),metal,i.x+i.w*.82,H*.42,i.y+i.h+.075);
  }else if(i.type==="window"){
-  const frame=new THREE.MeshStandardMaterial({color:0xf0eee8,roughness:.35});
+  const frame=new THREE.MeshStandardMaterial({color:palette.wall,roughness:.35});
   const glass=new THREE.MeshStandardMaterial({color:0x8bc9dc,transparent:true,opacity:.38,metalness:.15,roughness:.08});
   detail(new THREE.BoxGeometry(i.w*.92,.055,.045),frame,i.x+i.w/2,.06,i.y+i.h/2);
   detail(new THREE.BoxGeometry(i.w*.92,.055,.045),frame,i.x+i.w/2,1.04,i.y+i.h/2);
@@ -257,15 +269,15 @@ items.forEach(i=>{if(i.type==="wall"){const length=Math.hypot(i.w,i.h),angle=Mat
   detail(new THREE.BoxGeometry(i.w*.82,.88,.025),glass,i.x+i.w/2,.55,i.y+i.h/2);
   detail(new THREE.BoxGeometry(.025,.88,.05),frame,i.x+i.w/2,.55,i.y+i.h/2);
  }else if(i.type==="plant"){
-  const pot=new THREE.MeshStandardMaterial({color:0xb77d5c,roughness:.85});
+  const pot=new THREE.MeshStandardMaterial({color:palette.accent,roughness:.85});
   const leaf=new THREE.MeshStandardMaterial({color:0x4e805c,roughness:.92,side:THREE.DoubleSide});
   detail(new THREE.CylinderGeometry(.16,.22,.34,18),pot,i.x+i.w/2,.17,i.y+i.h/2);
   for(let n=0;n<7;n++){const angle=n*Math.PI*2/7;const leafMesh=new THREE.Mesh(new THREE.SphereGeometry(.11,10,8),leaf);leafMesh.scale.set(.7,2.3,.55);leafMesh.position.set(i.x+i.w/2+Math.cos(angle)*.13,.58+(n%3)*.08,i.y+i.h/2+Math.sin(angle)*.13);leafMesh.rotation.z=Math.cos(angle)*.48;leafMesh.rotation.x=Math.sin(angle)*.4;leafMesh.castShadow=true;scene.add(leafMesh)}
  }else if(i.type==="kitchen"){
   const top=new THREE.MeshStandardMaterial({...materialSurface(THREE,"stone",pbr),color:0xffffff,roughness:.28});
   detail(new THREE.BoxGeometry(i.w+.04,.08,i.h+.05),top,i.x+i.w/2,height+.05,i.y+i.h/2);
-  const front=new THREE.MeshStandardMaterial({color:0x8a765f,roughness:.7});for(let n=0;n<Math.max(2,Math.floor(i.w/.55));n++){const cw=i.w/Math.max(2,Math.floor(i.w/.55));detail(new THREE.BoxGeometry(.018,.55,.018),front,i.x+cw*(n+1),.43,i.y+i.h+.012)}
-  const handle=new THREE.MeshStandardMaterial({color:0xb9a16e,metalness:.8,roughness:.25});for(let n=0;n<Math.max(2,Math.floor(i.w/.55));n++){const cw=i.w/Math.max(2,Math.floor(i.w/.55));detail(new THREE.BoxGeometry(.12,.018,.025),handle,i.x+cw*(n+.5),.58,i.y+i.h+.025)}
+  const front=new THREE.MeshStandardMaterial({color:palette.wood,roughness:.7});for(let n=0;n<Math.max(2,Math.floor(i.w/.55));n++){const cw=i.w/Math.max(2,Math.floor(i.w/.55));detail(new THREE.BoxGeometry(.018,.55,.018),front,i.x+cw*(n+1),.43,i.y+i.h+.012)}
+  const handle=new THREE.MeshStandardMaterial({color:palette.metal,metalness:.8,roughness:.25});for(let n=0;n<Math.max(2,Math.floor(i.w/.55));n++){const cw=i.w/Math.max(2,Math.floor(i.w/.55));detail(new THREE.BoxGeometry(.12,.018,.025),handle,i.x+cw*(n+.5),.58,i.y+i.h+.025)}
  }
 });
 if(importedGlbBuffer){
@@ -299,6 +311,6 @@ if(pbrButton)pbrButton.onclick=async()=>{
  finally{pbrButton.disabled=false}
 };
 
-try{const saved=JSON.parse(localStorage.getItem("archivision-v2")||"null");if(saved){$("brief").value=saved.brief||"";if(saved.room){roomState={w:Number(saved.room.w)||10,d:Number(saved.room.d)||12,h:Number(saved.room.h)||3};$("roomWidth").value=roomState.w;$("roomDepth").value=roomState.d;$("height").value=roomState.h}items=Array.isArray(saved.items)?saved.items:[];if(saved.visual){$("floorMaterial").value=saved.visual.floor||"wood";$("wallMaterial").value=saved.visual.wall||"warm";$("lightTemperature").value=saved.visual.temperature||"neutral";$("lightIntensity").value=saved.visual.intensity||1.5;$("showCeiling").checked=!!saved.visual.ceiling}}}catch(e){console.warn("تعذر استعادة المشروع المحفوظ",e)}
-draw();updateProps();$("fit").click();
+try{const saved=JSON.parse(localStorage.getItem("archivision-v2")||"null");if(saved){$("brief").value=saved.brief||"";if(saved.room){roomState={w:Number(saved.room.w)||10,d:Number(saved.room.d)||12,h:Number(saved.room.h)||3};$("roomWidth").value=roomState.w;$("roomDepth").value=roomState.d;$("height").value=roomState.h}items=Array.isArray(saved.items)?saved.items:[];if(saved.visual){$("designStyle").value=saved.visual.style||"modern";$("floorMaterial").value=saved.visual.floor||"wood";$("wallMaterial").value=saved.visual.wall||"warm";$("lightTemperature").value=saved.visual.temperature||"neutral";$("lightIntensity").value=saved.visual.intensity||1.5;$("showCeiling").checked=!!saved.visual.ceiling}}}catch(e){console.warn("تعذر استعادة المشروع المحفوظ",e)}
+applyDesignPalette();draw();updateProps();$("fit").click();
 })();
