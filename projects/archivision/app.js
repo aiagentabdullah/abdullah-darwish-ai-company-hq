@@ -76,10 +76,10 @@ function generate(alternate=false){
  wall(0,zoneD,w,0);
  for(let n=0;n<bedrooms;n++){
   const col=n%cols,row=Math.floor(n/cols),bx=col*roomW,by=row*roomD;
-  const bedW=Math.min(1.8,Math.max(1.35,roomW*.58)),bedD=Math.min(2,Math.max(1.6,roomD*.55));
-  const bedX=bx+(roomW-bedW)/2+(flip?.18:0),bedY=by+.35;
+  const bedW=Math.max(.65,Math.min(1.8,roomW-.25)),bedD=Math.max(.65,Math.min(2,roomD-.5));
+  const bedX=bx+(roomW-bedW)/2+(flip ? .18 : 0),bedY=by+Math.min(.35,Math.max(.1,roomD-bedD-.12));
   put("bed",Math.min(bx+roomW-bedW-.12,bedX),Math.min(by+roomD-bedD-.25,bedY),bedW,bedD,"سرير غرفة "+(n+1),style==="luxury"?"fabric":"oak");
-  put("table",bx+.16,Math.max(by+.2,by+roomD-.65),Math.min(.42,roomW*.18),.42,"كومدينة","oak");
+  if(roomW>1.45&&roomD>2.2)put("table",bx+.12,Math.max(by+.12,by+roomD-.55),Math.min(.42,roomW*.18),.38,"كومدينة","oak");
   put("door",Math.max(bx+.25,bx+roomW*.5-.42),Math.max(0,by+roomD-.12),.84,.12,"باب غرفة النوم","oak");
  }
  // Shared living zone: circulation remains clear between kitchen, dining and lounge.
@@ -89,13 +89,13 @@ function generate(alternate=false){
  const diningW=Math.min(1.5,w*.18),diningY=Math.min(d-1.1,livingY+remaining*.34);
  put("table",(w-diningW)/2,diningY,diningW,.85,"منطقة طعام","stone");
  const sofaW=Math.min(2.6,w*.3),sofaY=Math.min(d-.95,livingY+remaining*.64);
- put("sofa",flip?.35:w-sofaW-.35,sofaY,sofaW,.9,"جلسة رئيسية","fabric");
+ put("sofa",flip ? .35 : w-sofaW-.35,sofaY,sofaW,.9,"جلسة رئيسية","fabric");
  put("table",(w-1.05)/2,Math.min(d-.85,sofaY+.15),1.05,.65,"طاولة قهوة","stone");
  // Main entrance and daylight openings are represented in plan; they remain editable objects.
  put("door",flip?w-.98:.18,d-.14,.8,.14,"مدخل رئيسي","oak");
  const windowCount=Math.max(1,Math.min(3,Math.floor(w/4)));
  for(let n=0;n<windowCount;n++)put("window",(w/windowCount)*(n+.5)-.55,.02,1.1,.12,"نافذة","glass");
- put("plant",flip?.2:w-.72,d-.72,.5,.5,"نبات داخلي","fabric");
+ put("plant",flip ? .2 : w-.72,d-.72,.5,.5,"نبات داخلي","fabric");
  selected=null;draw();updateProps();
  const area=w*d,styleName=({modern:"مودرن هادئ",luxury:"فاخر معاصر",minimal:"مينيمال",warm:"طبيعي دافئ"}[style]||"مودرن");
  $("notes").textContent="مقترح "+(alternate?"بديل ":"")+"· "+styleName+" · "+w.toFixed(2)+" × "+d.toFixed(2)+" م · "+area.toFixed(2)+" م² · "+bedrooms+" غرف نوم · توزيع مناطق النوم والمعيشة والطعام والمطبخ. راجع الحركة والأبواب والنوافذ قبل اعتماد المخطط.";
@@ -106,6 +106,36 @@ $("voice").onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRe
 function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 $("svg").onclick=()=>{const a=room(),parts=items.map(i=>i.type==="wall"?'<line x1="'+(40+i.x*45)+'" y1="'+(40+i.y*45)+'" x2="'+(40+(i.x+i.w)*45)+'" y2="'+(40+(i.y+i.h)*45)+'" stroke="#34465a" stroke-width="7"/>':'<rect x="'+(40+i.x*45)+'" y="'+(40+i.y*45)+'" width="'+(i.w*45)+'" height="'+(i.h*45)+'" rx="3" fill="'+(colors[i.type]||"#bbb")+'" stroke="#26394e"/>').join("");download("archivision-plan.svg",'<svg xmlns="http://www.w3.org/2000/svg" width="'+(80+a.w*45)+'" height="'+(80+a.d*45)+'"><rect x="40" y="40" width="'+(a.w*45)+'" height="'+(a.d*45)+'" fill="#f7f4ee" stroke="#26394e" stroke-width="8"/>'+parts+'</svg>',"image/svg+xml")};
 $("json").onclick=()=>download("archivision-project.json",JSON.stringify({version:2,brief:$("brief").value,room:room(),items,visual:visualSettings()},null,2),"application/json");
+function exportOBJ(){
+ const a=room(),H=a.h,verts=[],faces=[],groups=[],materials={oak:[.48,.31,.18],stone:[.72,.69,.62],fabric:[.72,.66,.57],glass:[.35,.68,.78],white:[.88,.86,.81],green:[.25,.43,.29]};
+ let index=1;
+ const box=(name,mat,x,y,z,w,h,d)=>{
+  if(w<=0||h<=0||d<=0)return;
+  const v=[[x,y,z],[x+w,y,z],[x+w,y+h,z],[x,y+h,z],[x,y,z+d],[x+w,y,z+d],[x+w,y+h,z+d],[x,y+h,z+d]];
+  const start=index;v.forEach(p=>verts.push("v "+p.map(n=>n.toFixed(4)).join(" ")));
+  const fs=[[1,4,3,2],[5,6,7,8],[1,2,6,5],[2,3,7,6],[3,4,8,7],[4,1,5,8]];
+  groups.push("o "+name,"usemtl "+mat);fs.forEach(face=>faces.push("f "+face.map(n=>n+start-1).join(" ")));index+=8;
+ };
+ box("Floor","stone",0,-.08,0,a.w,.08,a.d);
+ box("NorthWall","white",0,0,0,a.w,H,.14);box("SouthWall","white",0,0,a.d-.14,a.w,H,.14);
+ box("WestWall","white",0,0,0,.14,H,a.d);box("EastWall","white",a.w-.14,0,0,.14,H,a.d);
+ items.forEach((i,n)=>{
+  const mat=i.type==="plant"?"green":(i.material==="stone"?"stone":i.material==="fabric"?"fabric":i.material==="glass"?"glass":i.material==="white"?"white":"oak");
+  if(i.type==="wall"){
+   if(Math.abs(i.w)>=Math.abs(i.h))box("Partition_"+n,mat,i.x,i.y===undefined?0:i.y,Math.max(0,i.y-.06),Math.max(.08,i.w),H*.82,.12);
+   else box("Partition_"+n,mat,Math.max(0,i.x-.06),0,i.y,.12,H*.82,Math.max(.08,i.h));
+   return;
+  }
+  const height=i.type==="bed"?.42:i.type==="sofa"?.68:i.type==="kitchen"?.9:i.type==="plant"?.55:i.type==="door"?H*.8:i.type==="window"?1.05:i.type==="chair"?.48:.72;
+  box((i.label||i.type).replace(/\\s+/g,"_")+"_"+n,mat,i.x,0,i.y,i.w,height,i.h);
+ });
+ const mtl=["newmtl oak","Kd .48 .31 .18","Pr .72","", "newmtl stone","Kd .72 .69 .62","Pr .6","", "newmtl fabric","Kd .72 .66 .57","Pr .95","", "newmtl glass","Kd .35 .68 .78","d .55","Pr .15","", "newmtl white","Kd .88 .86 .81","Pr .8","", "newmtl green","Kd .25 .43 .29","Pr .9",""].join("\\n");
+ const obj=["mtllib archivision-materials.mtl",...verts,...groups,...faces].join("\\n");
+ download("archivision-blender-model.obj",obj,"text/plain");download("archivision-materials.mtl",mtl,"text/plain");
+ setState("تم تصدير نموذج OBJ وملف المواد لاستيرادهما في Blender");
+}
+$("obj").onclick=exportOBJ;
+
 $("save").onclick=()=>{localStorage.setItem("archivision-v2",JSON.stringify({brief:$("brief").value,room:room(),items,visual:visualSettings()}));setState("تم الحفظ على هذا الجهاز")};
 function makeSurfaceTexture(THREE,kind){
  const c=document.createElement("canvas");c.width=512;c.height=512;const g=c.getContext("2d");
@@ -124,7 +154,7 @@ function makeSurfaceTexture(THREE,kind){
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);
  const bumpCanvas=document.createElement("canvas");bumpCanvas.width=bumpCanvas.height=512;const bg=bumpCanvas.getContext("2d");bg.drawImage(c,0,0);const pixels=bg.getImageData(0,0,512,512);for(let p=0;p<pixels.data.length;p+=4){const y=.299*pixels.data[p]+.587*pixels.data[p+1]+.114*pixels.data[p+2];pixels.data[p]=pixels.data[p+1]=pixels.data[p+2]=y}bg.putImageData(pixels,0,0);const bump=new THREE.CanvasTexture(bumpCanvas);bump.wrapS=bump.wrapT=THREE.RepeatWrapping;bump.repeat.set(2,2);t.userData.bumpMap=bump;return t;
 }
-function surfaceProps(THREE,kind){const map=makeSurfaceTexture(THREE,kind);return{map,bumpMap:map.userData.bumpMap,bumpScale:kind==="marble"?.035:.075}}\nfunction colorFor(i){return ({oak:0xffffff,stone:0xffffff,fabric:0xffffff,glass:0xffffff,dark:0xffffff,white:0xffffff})[i.material]||0xffffff}
+function surfaceProps(THREE,kind){const map=makeSurfaceTexture(THREE,kind);return{map,bumpMap:map.userData.bumpMap,bumpScale:kind==="marble" ? .035 : .075}}\nfunction colorFor(i){return ({oak:0xffffff,stone:0xffffff,fabric:0xffffff,glass:0xffffff,dark:0xffffff,white:0xffffff})[i.material]||0xffffff}
 function visualSettings(){return{floor:$("floorMaterial").value,wall:$("wallMaterial").value,temperature:$("lightTemperature").value,intensity:Number($("lightIntensity").value)||1.5,ceiling:$("showCeiling").checked}}
 ["floorMaterial","wallMaterial","lightTemperature","lightIntensity","showCeiling"].forEach(id=>$(id).addEventListener("change",()=>{if(view==="3d")render3d();setState("تم تحديث الخامات والإضاءة")}));
 async function render3d(){const host=$("stage");if(threeCleanup){threeCleanup();threeCleanup=null}host.innerHTML="";try{const THREE=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"),{OrbitControls}=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js");const a=room(),v=visualSettings(),scene=new THREE.Scene();scene.background=new THREE.Color(0x18283b);const camera=new THREE.PerspectiveCamera(48,Math.max(1,host.clientWidth)/Math.max(1,host.clientHeight),.1,500);camera.position.set(a.w*1.25,a.h*2.7,a.d*1.35);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(host.clientWidth,host.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;host.append(renderer.domElement);const tempColor=({warm:0xffc58a,neutral:0xffe5c4,cool:0xc9ddff})[v.temperature]||0xffe5c4;scene.add(new THREE.HemisphereLight(tempColor,0x596777,.85*v.intensity));const sun=new THREE.DirectionalLight(tempColor,1.15*v.intensity);sun.position.set(a.w*.45,a.h*3,a.d*.4);sun.castShadow=true;scene.add(sun);const fillLight=new THREE.DirectionalLight(0xffffff,.32*v.intensity);fillLight.position.set(-a.w*.6,a.h*1.4,-a.d*.25);scene.add(fillLight);const floorKinds={wood:"wood",marble:"marble",concrete:"concrete",tile:"tile"};const floorKind=floorKinds[v.floor]||"wood";const floor=new THREE.Mesh(new THREE.PlaneGeometry(a.w,a.d),new THREE.MeshStandardMaterial({...surfaceProps(THREE,floorKind),color:0xffffff,roughness:v.floor==="marble"?.28:.82}));floor.rotation.x=-Math.PI/2;floor.position.set(a.w/2,0,a.d/2);floor.receiveShadow=true;scene.add(floor);
