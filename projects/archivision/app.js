@@ -129,7 +129,7 @@ function exportOBJ(){
   const height=i.type==="bed"?.42:i.type==="sofa"?.68:i.type==="kitchen"?.9:i.type==="plant"?.55:i.type==="door"?H*.8:i.type==="window"?1.05:i.type==="chair"?.48:.72;
   box((i.label||i.type).replace(/\\s+/g,"_")+"_"+n,mat,i.x,0,i.y,i.w,height,i.h);
  });
- const mtl=["newmtl oak","Kd .48 .31 .18","Pr .72","", "newmtl stone","Kd .72 .69 .62","Pr .6","", "newmtl fabric","Kd .72 .66 .57","Pr .95","", "newmtl glass","Kd .35 .68 .78","d .55","Pr .15","", "newmtl white","Kd .88 .86 .81","Pr .8","", "newmtl green","Kd .25 .43 .29","Pr .9",""].join("\\n");
+ const mtl=["newmtl oak","Kd .48 .31 .18","Pr .72","", "newmtl stone","Kd .72 .69 .62","Pr .6","", "newmtl fabric","Kd .72 .66 .57","Pr .95","", "newmtl glass","Kd .35 .68 .78","d .55","Pr .15","", "newmtl white","Kd .88 .86 .81","Pr .8","", "newmtl green","Kd .25 .43 .29","Pr .9",""].join("\n");
  const obj=["mtllib archivision-materials.mtl",...objLines].join("\\n");
  download("archivision-blender-model.obj",obj,"text/plain");download("archivision-materials.mtl",mtl,"text/plain");
  setState("تم تصدير نموذج OBJ وملف المواد لاستيرادهما في Blender");
