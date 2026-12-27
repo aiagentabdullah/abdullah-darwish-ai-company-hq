@@ -27,7 +27,7 @@ function draw(){
  ctx.restore();
 }
 function updateProps(){const i=items.find(v=>v.id===selected);$("props").textContent=i?((i.label||i.type)+" · "+i.w.toFixed(2)+" × "+i.h.toFixed(2)+" م"):"حدد عنصراً لعرض خصائصه";["X","Y","W","H"].forEach(k=>{$("prop"+k).value=i?i[k.toLowerCase()].toFixed(2):"";$("prop"+k).disabled=!i});$("material").disabled=!i;if(i)$("material").value=i.material||"oak"}
-function hit(p){return [...items].reverse().find(i=>p.x>=Math.min(i.x,i.x+i.w)-.08&&p.x<=Math.max(i.x,i.x+i.w)+.08&&p.y>=Math.min(i.y,i.y+i.h)-.08&&p.y<=Math.max(i.y,i.y+i.h)+.08)}
+function hit(p){return [...items].reverse().find(i=>p.x>=Math.min(i.x,i.x+i.w)-.16&&p.x<=Math.max(i.x,i.x+i.w)+.16&&p.y>=Math.min(i.y,i.y+i.h)-.16&&p.y<=Math.max(i.y,i.y+i.h)+.16)}
 function add(type,p){snapshot();const sizes={bed:[2,1.8],sofa:[2.3,.9],table:[1.2,.8],chair:[.65,.65],kitchen:[2.4,.65],plant:[.55,.55],door:[.9,.12],window:[1.5,.12],wall:[2,.14]};const [w,h]=sizes[type]||[1,1];const it={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),type,x:snap(Math.max(0,Math.min(p.x,room().w-w))),y:snap(Math.max(0,Math.min(p.y,room().d-h))),w,h,material:"oak",label:({bed:"سرير",sofa:"أريكة",table:"طاولة",chair:"كرسي",kitchen:"مطبخ",plant:"نبات",door:"باب",window:"نافذة",wall:"جدار"})[type]||type};items.push(it);selected=it.id;draw();updateProps();setState("تمت إضافة "+it.label)}
 canvas.addEventListener("pointerdown",e=>{const p=worldPoint(e);if(!inRoom(p)){selected=null;updateProps();draw();return}
  if(tool==="select"){const i=hit(p);selected=i?.id||null;if(i){snapshot();drag={id:i.id,dx:p.x-i.x,dy:p.y-i.y,moved:false};canvas.setPointerCapture(e.pointerId)}updateProps();draw()}
