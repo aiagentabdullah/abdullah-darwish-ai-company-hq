@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 const app = fs.readFileSync("projects/archivision/app.js", "utf8");
 const html = fs.readFileSync("projects/archivision/index.html", "utf8");
 const ids = [...app.matchAll(/\$\(["']([^"']+)["']\)/g)].map((match) => match[1]);
-const missing = [...new Set(ids)].filter((id) => !new RegExp('id=["\\']' + id + '["\\']').test(html));
+const missing = [...new Set(ids)].filter((id) => !html.includes('id="' + id + '"') && !html.includes("id='" + id + "'"));
 
 assert.deepEqual(missing, [], "Every statically referenced DOM id must exist in index.html");
 for (const marker of [
