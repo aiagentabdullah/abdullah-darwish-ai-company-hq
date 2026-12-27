@@ -1,7 +1,7 @@
 (()=>{"use strict";
 const $=id=>document.getElementById(id),canvas=$("canvas"),ctx=canvas.getContext("2d");
 const UNIT=58,ORIGIN=92,colors={bed:"#c9b9a4",sofa:"#b99a78",table:"#9b7654",chair:"#a98766",kitchen:"#b7b8b2",plant:"#6f9875",door:"#9c7654",window:"#6eb5c8",wall:"#34465a"};
-let items=[],tool="select",selected=null,zoom=1,history=[],future=[],view="2d",recognition=null,drag=null,wallPreview=null,threeCleanup=null,roomState={w:10,d:12,h:3};
+let items=[],tool="select",selected=null,zoom=1,history=[],future=[],view="2d",recognition=null,drag=null,wallPreview=null,threeCleanup=null,roomState={w:10,d:12,h:3},importedGlbBuffer=null,importedGlbName="";
 const readRoomInputs=()=>({w:Math.min(40,Math.max(2,Number($("roomWidth").value)||10)),d:Math.min(40,Math.max(2,Number($("roomDepth").value)||12)),h:Math.min(8,Math.max(2,Number($("height").value)||3))});const room=()=>({...roomState});
 const clone=()=>JSON.parse(JSON.stringify(items));
 function snapshot(){history.push({items:clone(),room:room()});if(history.length>80)history.shift();future=[]}
@@ -232,9 +232,28 @@ items.forEach(i=>{if(i.type==="wall"){const length=Math.hypot(i.w,i.h),angle=Mat
   detail(new THREE.BoxGeometry(i.w+.04,.08,i.h+.05),top,i.x+i.w/2,height+.05,i.y+i.h/2);
  }
 });
+if(importedGlbBuffer){
+ const {GLTFLoader}=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js");
+ const loader=new GLTFLoader();
+ const gltf=await new Promise((resolve,reject)=>loader.parse(importedGlbBuffer.slice(0),"",resolve,reject));
+ const model=gltf.scene;let bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),largest=Math.max(size.x,size.y,size.z);
+ const roomLimit=Math.max(a.w,a.d)*.86;if(largest>roomLimit&&largest>0){model.scale.setScalar(roomLimit/largest);bounds=new THREE.Box3().setFromObject(model)}
+ const center=bounds.getCenter(new THREE.Vector3());model.position.x+=a.w/2-center.x;model.position.z+=a.d/2-center.z;model.position.y-=bounds.min.y;
+ model.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true;node.frustumCulled=true}});
+ scene.add(model);
+}
 const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(a.w/2,0,a.d/2);controls.enableDamping=true;const resize=()=>{if(!host.isConnected)return;camera.aspect=Math.max(1,host.clientWidth)/Math.max(1,host.clientHeight);camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight)};window.addEventListener("resize",resize);let frame;const loop=()=>{frame=requestAnimationFrame(loop);controls.update();renderer.render(scene,camera)};loop();threeCleanup=()=>{cancelAnimationFrame(frame);window.removeEventListener("resize",resize);controls.dispose();renderer.dispose();scene.traverse(o=>{o.geometry?.dispose?.();if(o.material){const materials=Array.isArray(o.material)?o.material:[o.material];materials.forEach(m=>{if(m.map&&!pbrTextureSet.has(m.map))m.map.dispose?.();if(m.bumpMap&&!pbrTextureSet.has(m.bumpMap))m.bumpMap.dispose?.();if(m.normalMap&&!pbrTextureSet.has(m.normalMap))m.normalMap.dispose?.();if(m.roughnessMap&&!pbrTextureSet.has(m.roughnessMap))m.roughnessMap.dispose?.();m.dispose?.()})}})}}catch(err){host.textContent="تعذر تشغيل عرض 3D. تحقق من اتصال الإنترنت ودعم WebGL.";console.error(err)}}
 function switchView(next){view=next;document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));$("plan").classList.toggle("hidden",view!=="2d");$("stage").classList.toggle("hidden",view!=="3d");if(view==="3d")render3d();else if(threeCleanup){threeCleanup();threeCleanup=null}}
 document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>switchView(b.dataset.view));
+const glbInput=$("gltfFile"),clearGlb=$("clearGlb");
+if(glbInput)glbInput.addEventListener("change",async()=>{
+ const file=glbInput.files?.[0];if(!file)return;
+ if(file.size>50*1024*1024){setState("حجم النموذج يتجاوز الحد الحالي 50 ميجابايت");glbInput.value="";return}
+ if(!file.name.toLowerCase().endsWith(".glb")){setState("يدعم الاستيراد حالياً ملفات GLB فقط");glbInput.value="";return}
+ try{importedGlbBuffer=await file.arrayBuffer();importedGlbName=file.name;setState("تم تحميل "+file.name+" في جلسة التصميم");if(view==="3d")await render3d()}
+ catch(error){importedGlbBuffer=null;importedGlbName="";setState("تعذر قراءة ملف GLB: "+error.message)}
+});
+if(clearGlb)clearGlb.onclick=()=>{importedGlbBuffer=null;importedGlbName="";if(glbInput)glbInput.value="";setState("تمت إزالة النموذج المستورد");if(view==="3d")render3d()};
 const pbrButton=$("loadPbr");
 if(pbrButton)pbrButton.onclick=async()=>{
  if(view!=="3d")switchView("3d");
