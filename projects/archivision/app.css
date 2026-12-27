@@ -7,3 +7,11 @@ input[type=range]{width:105px;accent-color:var(--gold)}input[type=checkbox]{widt
 #generate{background:linear-gradient(135deg,#8d6d3f,#c39b5d);color:#101827;border-color:#d8b56d;font-weight:700}
 .actions #generateAlt{margin-inline-start:0}
 @media(max-width:520px){.actions #generate,.actions #generateAlt{width:100%;margin-inline-start:0}.actions #voice{width:100%}}
+
+.pbr-library{padding:12px;margin:12px 0;border:1px solid #536a80;border-radius:10px;background:linear-gradient(145deg,#1a3047,#142137)}
+#loadPbr{width:100%;background:linear-gradient(120deg,#9d7742,#e2c17b);color:#111d2a;font-weight:700;border-color:#e2c17b}
+#pbrCredit{font-size:10px!important;color:#d6c7a8!important;margin:8px 0}
+.pbr-links{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0}
+.pbr-links a{color:#d9c08e;text-decoration:none;font-size:10px;padding:6px;border:1px solid #43556b;border-radius:6px}
+.pbr-links a:hover{text-decoration:underline;border-color:#d8b56d}
+.pbr-library small{font-size:9px;color:#9aabc0}
