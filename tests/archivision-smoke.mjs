@@ -19,4 +19,7 @@ for (const marker of [
 }
 assert.ok(html.includes('id="generateAlt"'), "Alternative design control is missing");
 assert.ok(html.includes('id="obj"'), "Blender OBJ export control is missing");
+assert.ok(html.includes('id="loadPbr"'), "Real PBR material library control is missing");
+assert.ok(html.includes("Powered by Poly Haven"), "Poly Haven attribution is missing");
+for (const asset of ["wood_floor", "marble_01", "fabric_leather_01", "white_plaster_02", "concrete_floor_01"]) assert.ok(app.includes(asset), "Missing PBR asset: " + asset);
 console.log("ArchiVision smoke checks passed. DOM references: " + new Set(ids).size);
