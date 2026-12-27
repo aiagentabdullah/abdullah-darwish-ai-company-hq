@@ -48,9 +48,9 @@ $("zoomIn").onclick=()=>{zoom=Math.min(2,zoom+.1);draw()};$("zoomOut").onclick=(
 $("clear").onclick=()=>{if(confirm("هل تريد مسح جميع عناصر المخطط؟")){snapshot();items=[];selected=null;draw();updateProps();setState("مخطط فارغ")}};
 function parseBrief(text){
  const clean=text.replace(/،/g," ").replace(/,/g,".");
- const dim=clean.match(/(\\d+(?:\\.\\d+)?)\\s*(?:متر)?\\s*[×xX*]\\s*(\\d+(?:\\.\\d+)?)/i);
+ const dim=clean.match(/(\d+(?:\.\d+)?)\s*(?:متر)?\s*[×xX*]\s*(\d+(?:\.\d+)?)/i);
  if(dim){return{w:Number(dim[1]),d:Number(dim[2]),source:"dimensions"}}
- const areaMatch=clean.match(/(?:مساحة\\s*)?(\\d+(?:\\.\\d+)?)\\s*(?:متر\\s*مربع|مترمربع|م²|م2|sqm|sq\\.?\\s*m)/i);
+ const areaMatch=clean.match(/(?:مساحة\s*)?(\d+(?:\.\d+)?)\s*(?:متر\s*مربع|مترمربع|م²|م2|sqm|sq\.?\s*m)/i);
  const area=areaMatch?Number(areaMatch[1]):120;
  const ratio=1.2,w=Math.sqrt(area*ratio),d=area/w;
  return{w,d,area,source:areaMatch?"area":"default"};
@@ -58,7 +58,7 @@ function parseBrief(text){
 function generate(){
  const brief=$("brief").value.trim();if(!brief)return;
  const parsed=parseBrief(brief),w=Math.max(2,Math.min(40,parsed.w)),d=Math.max(2,Math.min(40,parsed.d));
- const bedroomsMatch=brief.match(/([1-6])\\s*(?:غرف(?:ة)?\\s*نوم|bedrooms?)/i);
+ const bedroomsMatch=brief.match(/([1-6])\s*(?:غرف(?:ة)?\s*نوم|bedrooms?)/i);
  const bedrooms=bedroomsMatch?Number(bedroomsMatch[1]):(/أربع|اربعة|four/.test(brief)?4:/ثلاث|three/.test(brief)?3:/غرفتين|غرفتا نوم|two bedrooms/.test(brief)?2:2);
  const style=$("designStyle")?.value||"modern";
  snapshot();roomState={w,d,h:readRoomInputs().h};$("roomWidth").value=w.toFixed(2);$("roomDepth").value=d.toFixed(2);$("height").value=roomState.h;
