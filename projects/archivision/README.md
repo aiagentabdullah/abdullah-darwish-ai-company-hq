@@ -6,7 +6,8 @@ An Arabic-first, responsive architectural concept editor inside AI Company HQ.
 - Arabic text brief with local rule-based starter layout (not an AI model).
 - Browser speech-to-text where supported by the browser.
 - Dimensioned rectangular room boundary with width, depth and ceiling-height controls.
-- 2D furniture/object placement, selection, drag-to-move, delete, undo/redo, zoom and editable object dimensions.
+- 2D furniture/object placement, selection, drag-to-move, drag-to-draw axis-aligned walls with 0.25 m snapping, delete, undo/redo, zoom and editable object dimensions.
+- Room dimension changes and object resizing are bounded to valid room dimensions and participate in undo history.
 - Per-object material presets.
 - 3D preview presets for floor and wall finishes, warm/neutral/cool light temperature, adjustable preview intensity, and optional ceiling visibility. These are visual controls, not photometric simulation.
 - 3D room preview whose floor and perimeter walls follow the room dimensions, with basic lights and shadows.
