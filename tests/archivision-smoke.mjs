@@ -14,6 +14,10 @@ for (const marker of [
   "GLTFLoader",
   "importedGlbBuffer",
   "async function render3d()",
+  "const fixtureMetal=",
+  "new THREE.PointLight",
+  "new THREE.CylinderGeometry(.16,.22,.34,18)",
+  "new THREE.SphereGeometry(.045,14,10)",
   "function surfaceProps(THREE,kind)",
   "function render3d()",
   '$("obj").onclick=exportOBJ;'

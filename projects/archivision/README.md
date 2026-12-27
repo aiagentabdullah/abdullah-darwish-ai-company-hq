@@ -10,7 +10,7 @@ An Arabic-first, responsive architectural concept editor inside AI Company HQ.
 - Room dimension changes and object resizing are bounded to valid room dimensions and participate in undo history.
 - Per-object material presets.
 - 3D preview presets for floor and wall finishes, warm/neutral/cool light temperature, adjustable preview intensity, and optional ceiling visibility. These are visual controls, not photometric simulation.
-- 3D room preview whose floor and perimeter walls follow the room dimensions, with procedural canvas-based wood, marble, tile, fabric and concrete surface textures, basic shadows, and more detailed bed/sofa/table/kitchen geometry.
+- 3D room preview whose floor and perimeter walls follow the room dimensions, with procedural canvas-based wood, marble, tile, fabric and concrete surface textures, layered recessed ceiling lights, and detailed bed/sofa/table/kitchen/door/window/plant geometry.
 - Design direction presets (calm modern, contemporary luxury, minimal and warm natural) to influence the concept layout.
 - A room-zone concept generator that separates bedroom bays with editable partition lines, then places a shared kitchen, dining and lounge zone; a second control creates an alternate mirrored arrangement.
 - Arabic and Persian digit normalization in the brief parser, dimension parsing for forms such as 10 × 12, and area parsing for square-metre descriptions.
