@@ -175,7 +175,7 @@ async function loadPolyHavenAsset(THREE,id){
  const files=await response.json();
  const urls={
   color:findPbrUrl(files,/^(diffuse|col|color)$/i)||findPbrUrl(files,/diffuse/i),
-  normal:findPbrUrl(files,/nor_gl|normal_gl|normal/i),
+  normal:findPbrUrl(files,/nor_gl|normal_gl/i),
   roughness:findPbrUrl(files,/^rough$|roughness/i)
  };
  if(!urls.color)throw new Error("لم يتم العثور على خريطة اللون لأصل "+id);
@@ -190,17 +190,17 @@ async function loadPolyHavenAsset(THREE,id){
  return{map,normalMap,roughnessMap,source:"Poly Haven · "+id};
 }
 async function ensurePbrLibrary(THREE){
- if(pbrCache.wood&&pbrCache.stone&&pbrCache.fabric&&pbrCache.wall)return pbrCache;
+ if(pbrCache.wood&&pbrCache.stone&&pbrCache.fabric&&pbrCache.wall&&pbrCache.concrete)return pbrCache;
  if(pbrLoadPromise)return pbrLoadPromise;
  pbrLoadPromise=(async()=>{
   const next={};
-  for(const key of ["wood","stone","fabric","wall"]){next[key]=await loadPolyHavenAsset(THREE,pbrAssets[key])}
+  for(const key of ["wood","stone","fabric","wall","concrete"]){next[key]=await loadPolyHavenAsset(THREE,pbrAssets[key])}
   pbrCache=next;return next;
  })();
  try{return await pbrLoadPromise}finally{pbrLoadPromise=null}
 }
 function materialSurface(THREE,kind,pbr){
- const key=kind==="concrete"?"wall":kind;
+ const key=kind==="marble"||kind==="tile"?"stone":kind;
  const real=pbrEnabled&&pbr?.[key];
  if(real)return{map:real.map,normalMap:real.normalMap||undefined,roughnessMap:real.roughnessMap||undefined,normalScale:new THREE.Vector2(.55,.55)};
  return surfaceProps(THREE,kind);
@@ -238,7 +238,7 @@ const pbrButton=$("loadPbr");
 if(pbrButton)pbrButton.onclick=async()=>{
  if(view!=="3d")switchView("3d");
  pbrButton.disabled=true;setState("جارٍ تحميل خرائط PBR الحقيقية من Poly Haven...");
- try{pbrEnabled=true;await render3d();setState("تم تحميل خرائط PBR الحقيقية من Poly Haven")}
+ try{pbrEnabled=true;await render3d();if(!pbrCache.wood||!pbrCache.stone||!pbrCache.fabric||!pbrCache.wall||!pbrCache.concrete)throw new Error("لم تكتمل ملفات الخامات");setState("تم تحميل خرائط PBR الحقيقية من Poly Haven")}
  catch(error){pbrEnabled=false;setState("تعذر تحميل المكتبة الخارجية. عادت الخامات المحلية: "+(error.message||"خطأ اتصال"));await render3d()}
  finally{pbrButton.disabled=false}
 };
