@@ -9,6 +9,8 @@ const missing = [...new Set(ids)].filter((id) => !html.includes('id="' + id + '"
 assert.deepEqual(missing, [], "Every statically referenced DOM id must exist in index.html");
 for (const marker of [
   "function parseBrief(text)",
+  "const designPalettes=",
+  "function applyDesignPalette()",
   "function generate(alternate=false)",
   "function exportOBJ()",
   "GLTFLoader",
@@ -25,6 +27,7 @@ for (const marker of [
   assert.ok(app.includes(marker), "Missing required feature: " + marker);
 }
 assert.ok(html.includes('id="generateAlt"'), "Alternative design control is missing");
+assert.ok(html.includes('id="designStyle"'), "Design style selector is missing");
 assert.ok(html.includes('id="obj"'), "Blender OBJ export control is missing");
 assert.ok(html.includes('id="loadPbr"'), "Real PBR material library control is missing");
 assert.ok(html.includes('id="gltfFile"'), "Blender GLB import control is missing");
