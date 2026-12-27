@@ -107,14 +107,14 @@ function download(name,data,type){const url=URL.createObjectURL(new Blob([data],
 $("svg").onclick=()=>{const a=room(),parts=items.map(i=>i.type==="wall"?'<line x1="'+(40+i.x*45)+'" y1="'+(40+i.y*45)+'" x2="'+(40+(i.x+i.w)*45)+'" y2="'+(40+(i.y+i.h)*45)+'" stroke="#34465a" stroke-width="7"/>':'<rect x="'+(40+i.x*45)+'" y="'+(40+i.y*45)+'" width="'+(i.w*45)+'" height="'+(i.h*45)+'" rx="3" fill="'+(colors[i.type]||"#bbb")+'" stroke="#26394e"/>').join("");download("archivision-plan.svg",'<svg xmlns="http://www.w3.org/2000/svg" width="'+(80+a.w*45)+'" height="'+(80+a.d*45)+'"><rect x="40" y="40" width="'+(a.w*45)+'" height="'+(a.d*45)+'" fill="#f7f4ee" stroke="#26394e" stroke-width="8"/>'+parts+'</svg>',"image/svg+xml")};
 $("json").onclick=()=>download("archivision-project.json",JSON.stringify({version:2,brief:$("brief").value,room:room(),items,visual:visualSettings()},null,2),"application/json");
 function exportOBJ(){
- const a=room(),H=a.h,verts=[],faces=[],groups=[],materials={oak:[.48,.31,.18],stone:[.72,.69,.62],fabric:[.72,.66,.57],glass:[.35,.68,.78],white:[.88,.86,.81],green:[.25,.43,.29]};
+ const a=room(),H=a.h,objLines=[];
  let index=1;
  const box=(name,mat,x,y,z,w,h,d)=>{
   if(w<=0||h<=0||d<=0)return;
   const v=[[x,y,z],[x+w,y,z],[x+w,y+h,z],[x,y+h,z],[x,y,z+d],[x+w,y,z+d],[x+w,y+h,z+d],[x,y+h,z+d]];
-  const start=index;v.forEach(p=>verts.push("v "+p.map(n=>n.toFixed(4)).join(" ")));
+  const start=index;objLines.push("o "+name,"usemtl "+mat);v.forEach(p=>objLines.push("v "+p.map(n=>n.toFixed(4)).join(" ")));
   const fs=[[1,4,3,2],[5,6,7,8],[1,2,6,5],[2,3,7,6],[3,4,8,7],[4,1,5,8]];
-  groups.push("o "+name,"usemtl "+mat);fs.forEach(face=>faces.push("f "+face.map(n=>n+start-1).join(" ")));index+=8;
+  fs.forEach(face=>objLines.push("f "+face.map(n=>n+start-1).join(" ")));index+=8;
  };
  box("Floor","stone",0,-.08,0,a.w,.08,a.d);
  box("NorthWall","white",0,0,0,a.w,H,.14);box("SouthWall","white",0,0,a.d-.14,a.w,H,.14);
@@ -122,7 +122,7 @@ function exportOBJ(){
  items.forEach((i,n)=>{
   const mat=i.type==="plant"?"green":(i.material==="stone"?"stone":i.material==="fabric"?"fabric":i.material==="glass"?"glass":i.material==="white"?"white":"oak");
   if(i.type==="wall"){
-   if(Math.abs(i.w)>=Math.abs(i.h))box("Partition_"+n,mat,i.x,i.y===undefined?0:i.y,Math.max(0,i.y-.06),Math.max(.08,i.w),H*.82,.12);
+   if(Math.abs(i.w)>=Math.abs(i.h))box("Partition_"+n,mat,i.x,0,Math.max(0,i.y-.06),Math.max(.08,i.w),H*.82,.12);
    else box("Partition_"+n,mat,Math.max(0,i.x-.06),0,i.y,.12,H*.82,Math.max(.08,i.h));
    return;
   }
@@ -130,7 +130,7 @@ function exportOBJ(){
   box((i.label||i.type).replace(/\\s+/g,"_")+"_"+n,mat,i.x,0,i.y,i.w,height,i.h);
  });
  const mtl=["newmtl oak","Kd .48 .31 .18","Pr .72","", "newmtl stone","Kd .72 .69 .62","Pr .6","", "newmtl fabric","Kd .72 .66 .57","Pr .95","", "newmtl glass","Kd .35 .68 .78","d .55","Pr .15","", "newmtl white","Kd .88 .86 .81","Pr .8","", "newmtl green","Kd .25 .43 .29","Pr .9",""].join("\\n");
- const obj=["mtllib archivision-materials.mtl",...verts,...groups,...faces].join("\\n");
+ const obj=["mtllib archivision-materials.mtl",...objLines].join("\\n");
  download("archivision-blender-model.obj",obj,"text/plain");download("archivision-materials.mtl",mtl,"text/plain");
  setState("تم تصدير نموذج OBJ وملف المواد لاستيرادهما في Blender");
 }
