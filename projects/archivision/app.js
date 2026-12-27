@@ -49,7 +49,7 @@ $("clear").onclick=()=>{if(confirm("هل تريد مسح جميع عناصر ا�
 function normalizeDigits(value){return String(value).replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))} 
 function parseBrief(text){
  const clean=normalizeDigits(text).replace(/،/g," ").replace(/,/g,".").replace(/×/g,"x").replace(/\s+/g," ");
- const dim=clean.match(/(\d+(?:\.\d+)?)\s*(?:متر)?\s*(?:x|X|\*)\s*(\d+(?:\.\d+)?)/i);
+ const dim=clean.match(/(\d+(?:\.\d+)?)\s*(?:متر)?\s*(?:x|X|\*|في)\s*(\d+(?:\.\d+)?)/i);
  if(dim){return{w:Number(dim[1]),d:Number(dim[2]),source:"dimensions"}}
  const areaMatch=clean.match(/(?:مساحة\s*|بمساحة\s*)?(\d+(?:\.\d+)?)\s*(?:متر\s*مربع|مترمربع|م²|م2|sqm|sq\.?\s*m)/i);
  if(areaMatch){const area=Number(areaMatch[1]),ratio=1.15,w=Math.sqrt(area*ratio);return{w,d:area/w,area,source:"area"}}
