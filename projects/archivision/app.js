@@ -46,7 +46,42 @@ $("undo").onclick=()=>{if(history.length){future.push({items:clone(),room:room()
 $("redo").onclick=()=>{if(future.length){history.push({items:clone(),room:room()});const next=future.pop();items=next.items;roomState={...next.room};$("roomWidth").value=next.room.w;$("roomDepth").value=next.room.d;$("height").value=next.room.h;selected=null;draw();updateProps();setState("إعادة")}};
 $("zoomIn").onclick=()=>{zoom=Math.min(2,zoom+.1);draw()};$("zoomOut").onclick=()=>{zoom=Math.max(.55,zoom-.1);draw()};
 $("clear").onclick=()=>{if(confirm("هل تريد مسح جميع عناصر المخطط؟")){snapshot();items=[];selected=null;draw();updateProps();setState("مخطط فارغ")}};
-function generate(){const text=$("brief").value.trim();if(!text)return;const match=text.match(/(\d+(?:\.\d+)?)\s*(?:متر|م²|sqm|m2)/i),area=match?Number(match[1]):120;const bedrooms=/أربع|اربعة|four|4 غرف/.test(text)?4:/ثلاث|three|3 غرف/.test(text)?3:2;const width=Math.max(8,Math.min(14,Math.sqrt(area*1.15)));$("roomWidth").value=width.toFixed(1);$("roomDepth").value=(area/width).toFixed(1);snapshot();roomState=readRoomInputs();const d=room().d,w=room().w;items=[];const put=(type,x,y,ww,hh)=>items.push({id:String(Math.random()),type,x,y,w:ww,h:hh,material:"oak",label:type});for(let n=0;n<bedrooms;n++){const col=n%2,row=Math.floor(n/2);put("bed",.5+col*(w/2),.5+row*2.7,2,1.8)}put("sofa",.6,d*.58,2.4,.9);put("table",3.3,d*.6,1.2,.8);put("kitchen",w-2.8,d*.15,2.3,.65);put("window",w/2-.8,.02,1.6,.12);put("door",.15,d-.15,.9,.12);put("plant",w-.9,d-.9,.55,.55);selected=null;draw();updateProps();$("notes").textContent="توزيع تصوري أولي لمساحة "+area+" م² مع "+bedrooms+" غرف نوم. راجع التوزيع وعدّله يدوياً قبل الاعتماد.";setState("تم إنشاء توزيع أولي");if(view==="3d")render3d()}
+function parseBrief(text){
+ const clean=text.replace(/،/g," ").replace(/,/g,".");
+ const dim=clean.match(/(\\d+(?:\\.\\d+)?)\\s*(?:متر)?\\s*[×xX*]\\s*(\\d+(?:\\.\\d+)?)/i);
+ if(dim){return{w:Number(dim[1]),d:Number(dim[2]),source:"dimensions"}}
+ const areaMatch=clean.match(/(?:مساحة\\s*)?(\\d+(?:\\.\\d+)?)\\s*(?:متر\\s*مربع|مترمربع|م²|م2|sqm|sq\\.?\\s*m)/i);
+ const area=areaMatch?Number(areaMatch[1]):120;
+ const ratio=1.2,w=Math.sqrt(area*ratio),d=area/w;
+ return{w,d,area,source:areaMatch?"area":"default"};
+}
+function generate(){
+ const brief=$("brief").value.trim();if(!brief)return;
+ const parsed=parseBrief(brief),w=Math.max(2,Math.min(40,parsed.w)),d=Math.max(2,Math.min(40,parsed.d));
+ const bedroomsMatch=brief.match(/([1-6])\\s*(?:غرف(?:ة)?\\s*نوم|bedrooms?)/i);
+ const bedrooms=bedroomsMatch?Number(bedroomsMatch[1]):(/أربع|اربعة|four/.test(brief)?4:/ثلاث|three/.test(brief)?3:/غرفتين|غرفتا نوم|two bedrooms/.test(brief)?2:2);
+ const style=$("designStyle")?.value||"modern";
+ snapshot();roomState={w,d,h:readRoomInputs().h};$("roomWidth").value=w.toFixed(2);$("roomDepth").value=d.toFixed(2);$("height").value=roomState.h;
+ items=[];
+ const put=(type,x,y,ww,hh,label,material)=>{const maxX=Math.max(0,w-ww),maxY=Math.max(0,d-hh);items.push({id:String(Date.now()+Math.random()),type,x:snap(Math.max(0,Math.min(x,maxX))),y:snap(Math.max(0,Math.min(y,maxY))),w:ww,h:hh,material:material||"oak",label:label||type})};
+ const sleepW=Math.min(2.4,Math.max(1.8,w*.22)),sleepH=1.9;
+ const cols=Math.min(2,bedrooms),rows=Math.ceil(bedrooms/cols),gap=.35,zoneW=Math.min(w*.58,cols*sleepW+(cols+1)*gap),zoneD=Math.min(d*.62,rows*(sleepH+1.25)+gap);
+ for(let n=0;n<bedrooms;n++){const col=n%cols,row=Math.floor(n/cols);put("bed",gap+col*(sleepW+gap),gap+row*(sleepH+1.25),sleepW,sleepH,"سرير "+(n+1),style==="luxury"?"fabric":"oak")}
+ if(w>5.5&&d>5.5){
+  const splitX=Math.min(w-2.2,Math.max(3.2,zoneW+.35));
+  if(splitX<w-.5)put("wall",splitX,0,0,d*.72,"فاصل منطقة النوم","white");
+  put("sofa",Math.min(w-2.5,splitX+.35),Math.min(d-1.1,d*.56),2.25,.9,"أريكة","fabric");
+  put("table",Math.min(w-1.3,splitX+.65),Math.min(d-1,d*.69),1.1,.7,"طاولة وسط","stone");
+  put("kitchen",Math.max(0,w-2.5),.2,2.3,.65,"مطبخ","stone");
+ }else{
+  put("sofa",.3,Math.max(.3,d*.55),Math.min(2.2,w-0.6),.8,"أريكة","fabric");
+  put("table",Math.max(.2,w*.55),Math.max(.3,d*.55),Math.min(1,w-.4),.65,"طاولة","stone");
+ }
+ put("window",Math.max(.3,w/2-.8),.02,Math.min(1.6,w*.3),.12,"نافذة","glass");
+ put("door",.2,Math.max(.2,d-.15),.9,.12,"باب","oak");
+ put("plant",Math.max(.1,w-.8),Math.max(.1,d-.8),.5,.5,"نبات","fabric");
+ selected=null;draw();updateProps();$("notes").textContent="تصميم تصوري بأسلوب "+({modern:"مودرن هادئ",luxury:"فاخر معاصر",minimal:"مينيمال",warm:"طبيعي دافئ"}[style]||"مودرن")+" · "+w.toFixed(2)+" × "+d.toFixed(2)+" م · مساحة "+(w*d).toFixed(2)+" م² · "+bedrooms+" غرف نوم. هذا اقتراح أولي قابل للتحرير، وليس مخططاً تنفيذياً.";setState("تم إنشاء تصور أولي بمقاسات مضبوطة");if(view==="3d")render3d();
+}
 $("generate").onclick=generate;
 $("voice").onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$("voice-status").textContent="التعرف الصوتي غير مدعوم في هذا المتصفح.";return}if(recognition){recognition.stop();return}recognition=new SR();recognition.lang="ar-SA";recognition.interimResults=true;$("voice-status").textContent="جارٍ الاستماع...";recognition.onresult=e=>{let s="";for(let n=e.resultIndex;n<e.results.length;n++)s+=e.results[n][0].transcript;$("brief").value=s};recognition.onerror=e=>$("voice-status").textContent="تعذر التعرف على الصوت: "+e.error;recognition.onend=()=>{recognition=null;$("voice-status").textContent="اكتمل تحويل الصوت إلى نص";if($("brief").value.trim())generate()};recognition.start()};
 function download(name,data,type){const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
