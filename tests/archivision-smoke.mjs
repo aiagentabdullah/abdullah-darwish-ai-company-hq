@@ -9,7 +9,7 @@ const missing = [...new Set(ids)].filter((id) => !html.includes('id="' + id + '"
 assert.deepEqual(missing, [], "Every statically referenced DOM id must exist in index.html");
 
 for (const marker of [
-  "function buildLayout(input,variant)",
+  "function buildLayout(input,variant)",\n  "const extraProgram=",
   "function normalizeRooms(type,count,area)",
   "function updateChecks()",
   "function updateMaterials()",
