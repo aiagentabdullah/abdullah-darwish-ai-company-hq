@@ -9,7 +9,7 @@ Arabic-first 2D architectural concept-planning workspace inside Abdullah Darwish
 - Three alternative zoning concepts for each brief, with the ground floor shown in this first 2D iteration.
 - Separate visibility controls for the architectural plan, dimensions, conceptual electrical layout, and conceptual plumbing/drainage layout.
 - Room-area schedule, overall dimensions, room labels, north indicator, drawing sheet and schematic symbols.
-- 2D editing tools for selecting/moving rooms, adding schematic walls, doors, windows and rooms, and editing room coordinates and dimensions.
+- 2D editing tools for selecting/moving rooms, adding schematic walls, snapping placed doors/windows to nearby room boundaries, and editing room coordinates and dimensions. Internal door symbols are generated from detected shared room edges; windows are placed only on the generated north exterior edge.
 - Undo/redo, zoom by wheel, pan by dragging empty drawing canvas, local browser save/restore, SVG export and browser print-to-PDF.
 - Basic project-type room programs and initial code-review checklist mapped to the official Saudi Building Code family: SBC 201, SBC 401, SBC 501, SBC 601/602, SBC 701/702, SBC 801 and, where applicable, SBC 1101/1102.
 - Free, local rule-based generation. No paid APIs or subscriptions are integrated.
