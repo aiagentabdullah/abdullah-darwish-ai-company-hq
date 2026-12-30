@@ -35,10 +35,10 @@ for (const marker of [
   "window.print()"
 ]) assert.ok(app.includes(marker), "Missing 2D studio feature: " + marker);
 
-for (const id of ["buildingType","area","width","depth","units","floors","notes","proposalCards","planSvg","validationList","materialSchedule","roomSchedule","generate","exportSvg","print"]) {
+for (const id of ["buildingType","area","width","depth","units","floors","notes","siteWidth","siteDepth","setback","furnitureType","wallThickness","doorSize","windowSize","furnitureSchedule","openingSchedule","proposalCards","planSvg","validationList","materialSchedule","roomSchedule","generate","exportSvg","print"]) {
   assert.ok(html.includes('id="' + id + '"'), "Missing required UI element: " + id);
 }
-for (const layer of ["architecture","dimensions","electrical","plumbing"]) {
+for (const layer of ["architecture","dimensions","electrical","plumbing","furniture","site"]) {
   assert.ok(html.includes('data-layer="' + layer + '"'), "Missing layer toggle: " + layer);
 }
 for (const marker of [".layer-architecture",".layer-dimensions",".layer-electrical",".layer-plumbing",".proposal-grid",".drawing-layout"]) {
@@ -50,6 +50,11 @@ assert.ok(app.includes("vertical=o.orientation===\"vertical\""), "Vertical wall 
 assert.ok(!app.includes("r.x=w*.04"), "Proposal geometry must not shift rooms and create false area gaps");
 assert.ok(app.includes("Math.abs(w*d-area)/area>.01"), "Explicit dimensions must match the stated area within 1%");
 assert.ok(app.includes("Math.abs(r.y)<.001"), "Generated windows must be on the exterior north edge only");
+assert.ok(app.includes('state.tool==="furniture"'), "Furniture must be placed by clicking inside a room");
+assert.ok(app.includes("تم منع تداخل الغرف"), "Room movement must prevent overlap");
+assert.ok(app.includes("site-boundary"), "Site boundary layer must be rendered");
+assert.ok(app.includes("drainMm"), "Plumbing fixtures must expose assumed pipe sizes");
+assert.ok(app.includes("حجم الجدار الخارجي"), "Quantity schedule must expose wall takeoff");
 
 // Minimal DOM harness to exercise the actual generator and SVG renderer in Node.
 class MockElement {
@@ -79,10 +84,10 @@ get("floors").value = "1";
 get("width").value = "";
 get("depth").value = "";
 get("notes").value = "مصلى وغرفة غسيل ومجلس";
-const layerElements = ["architecture","dimensions","electrical","plumbing"].map((name) => {
+const layerElements = ["architecture","dimensions","electrical","plumbing","furniture","site"].map((name) => {
   const el = new MockElement(); el.dataset.layer = name; el.checked = true; return el;
 });
-const toolElements = ["select","wall","door","window","room","delete"].map((name) => {
+const toolElements = ["select","wall","door","window","room","furniture","delete"].map((name) => {
   const el = new MockElement(); el.dataset.tool = name; return el;
 });
 const documentMock = {
