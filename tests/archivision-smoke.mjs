@@ -96,7 +96,8 @@ const documentMock = {
   createElementNS: (_ns, tag) => new MockElement(tag)
 };
 const localStorageMock = { getItem: () => null, setItem() {} };
-vm.runInNewContext(app, { document: documentMock, localStorage: localStorageMock, alert() {} });
+const alerts = [];
+vm.runInNewContext(app, { document: documentMock, localStorage: localStorageMock, alert(message) { alerts.push(message); } });
 
 const countClass = (node, className) => (node.attrs?.class === className ? 1 : 0)
   + (node.children || []).reduce((sum, child) => sum + countClass(child, className), 0);
@@ -117,6 +118,10 @@ for (const type of ["villa","apartment","chalet","school","farm","restaurant","o
   }
 }
 assert.ok(get("roomSchedule").innerHTML.includes("الإجمالي"));
+get("width").value = "-12"; get("depth").value = "-20";
+get("generate").onclick();
+assert.ok(alerts.some((message) => message.includes("بين 4 و200")), "Negative or unrealistic dimensions must be rejected");
+get("width").value = ""; get("depth").value = "";
 get("buildingType").value = "villa";
 get("generate").onclick();
 get("proposalCards").children[0].listeners.click();
