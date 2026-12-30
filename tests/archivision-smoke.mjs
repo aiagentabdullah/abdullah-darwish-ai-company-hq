@@ -35,7 +35,7 @@ for (const marker of [
   "window.print()"
 ]) assert.ok(app.includes(marker), "Missing 2D studio feature: " + marker);
 
-for (const id of ["buildingType","area","width","depth","units","floors","notes","siteWidth","siteDepth","setback","furnitureType","wallThickness","doorSize","windowSize","furnitureSchedule","openingSchedule","proposalCards","planSvg","validationList","materialSchedule","roomSchedule","generate","exportSvg","print"]) {
+for (const id of ["buildingType","area","width","depth","units","floors","notes","siteWidth","siteDepth","setback","furnitureType","wallThickness","doorSize","windowSize","furnitureSchedule","rotateFurniture","openingSchedule","proposalCards","planSvg","validationList","materialSchedule","roomSchedule","generate","exportSvg","print"]) {
   assert.ok(html.includes('id="' + id + '"'), "Missing required UI element: " + id);
 }
 for (const layer of ["architecture","dimensions","electrical","plumbing","furniture","site"]) {
@@ -137,8 +137,24 @@ assert.ok(["مصلى","غرفة غسيل","مجلس"].every((name) => get("roomS
 toolElements.find((item) => item.dataset.tool === "furniture").listeners.click();
 get("planSvg").listeners.pointerdown({ clientX: 1000, clientY: 1000, pointerId: 1 });
 assert.ok(get("furnitureSchedule").innerHTML.includes("كنبة"), "Clicking inside a room must place the selected sofa and update its schedule");
+toolElements.find((item) => item.dataset.tool === "select").listeners.click();
+const findFurnitureNode = (node) => {
+  if (node.attrs?.["data-furniture"]) return node;
+  for (const child of node.children || []) { const found = findFurnitureNode(child); if (found) return found; }
+  return null;
+};
+let furnitureNode = findFurnitureNode(get("planSvg"));
+assert.ok(furnitureNode, "Placed furniture must be selectable on the drawing");
+const beforeRotate = { x: Number(furnitureNode.attrs.x), y: Number(furnitureNode.attrs.y), w: Number(furnitureNode.attrs.width), h: Number(furnitureNode.attrs.height) };
+get("planSvg").listeners.pointerdown({ pointerType: "mouse", clientX: beforeRotate.x + beforeRotate.w / 2, clientY: beforeRotate.y + beforeRotate.h / 2, pointerId: 9 });
+get("rotateFurniture").onclick();
+furnitureNode = findFurnitureNode(get("planSvg"));
+assert.equal(Number(furnitureNode.attrs.width), beforeRotate.h, "Furniture rotation must swap its plan width and depth");
+assert.equal(Number(furnitureNode.attrs.height), beforeRotate.w, "Furniture rotation must swap its plan depth and width");
+get("planSvg").listeners.pointerup({ pointerType: "mouse", pointerId: 9 });
 toolElements.find((item) => item.dataset.tool === "delete").listeners.click();
-get("planSvg").listeners.pointerdown({ clientX: 1000, clientY: 1000, pointerId: 2 });
+furnitureNode = findFurnitureNode(get("planSvg"));
+get("planSvg").listeners.pointerdown({ clientX: Number(furnitureNode.attrs.x) + Number(furnitureNode.attrs.width) / 2, clientY: Number(furnitureNode.attrs.y) + Number(furnitureNode.attrs.height) / 2, pointerId: 2 });
 assert.ok(!get("furnitureSchedule").innerHTML.includes("كنبة"), "Delete tool must remove furniture under the cursor");
 const electricalToggle = layerElements.find((item) => item.dataset.layer === "electrical");
 electricalToggle.checked = false;
