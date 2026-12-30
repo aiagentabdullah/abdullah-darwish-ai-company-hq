@@ -34,20 +34,28 @@ function buildLayout(input,variant){
  // Each column is stacked by target room area; scale heights to fill the plan exactly.
  let x=0,placed=[],id=0;
  columns.forEach((list,ci)=>{const cw=colWidths[ci];let y=0;const colArea=list.reduce((s,r)=>s+r.area,0)||1;list.forEach((r,ri)=>{let rh=usableD*(r.area/colArea);if(ri===list.length-1)rh=usableD-y;placed.push({id:"r"+(++id),name:r.name,kind:r.kind,x,y,w:cw,h:rh,area:cw*rh,doors:[],windows:[]});y+=rh});x+=cw});
- // Slightly shift divisions for distinct proposals, while preserving rectangular geometry.
- if(variant===2){placed.forEach((r,i)=>{if(i%2===1&&r.x===0){r.x=w*.04;r.w-=w*.04}})}
  const plan={title:titles[variant],description:descs[variant],w,d,area:actual,rooms:placed,walls:[],openings:[],electrical:[],plumbing:[],type:input.type,variant};
  // A single main entrance and exterior windows, represented separately from partition geometry.
  plan.openings.push({id:"d-main",kind:"door",x:w*.47,y:d-.035,w:1,h:.035,edge:"south",label:"مدخل"});
  plan.rooms.forEach((r,i)=>{if(r.kind==="bath"||r.kind==="kitchen"||r.kind==="service"){plan.plumbing.push({id:"p"+i,kind:r.kind==="bath"?"bath":"sink",x:r.x+r.w*.52,y:r.y+r.h*.5,roomId:r.id})}
  if(r.kind!=="hall"){plan.electrical.push({id:"e"+i,kind:"light",x:r.x+r.w*.5,y:r.y+r.h*.48,roomId:r.id});plan.electrical.push({id:"s"+i,kind:"socket",x:r.x+r.w*.16,y:r.y+r.h*.82,roomId:r.id})}
- if(r.w>2.2&&r.kind!=="bath"&&r.kind!=="storage")plan.openings.push({id:"w"+i,kind:"window",x:r.x+r.w*.45,y:r.y,w:Math.min(1.8,r.w*.35),h:.06,edge:"north",roomId:r.id});
+ if(Math.abs(r.y)<.001&&r.w>2.2&&r.kind!=="bath"&&r.kind!=="storage")plan.openings.push({id:"w"+i,kind:"window",x:r.x+r.w*.45,y:0,w:Math.min(1.8,r.w*.35),h:.06,edge:"north",roomId:r.id});
  });
- // Explicit partition wall segments are derived from adjacent room boundaries.
- plan.rooms.forEach(r=>{if(r.x>0)plan.walls.push({id:"v"+r.id,x:r.x,y:r.y,w:0,h:r.h});if(r.y>0)plan.walls.push({id:"h"+r.id,x:r.x,y:r.y,w:r.w,h:0})});
+ // Detect shared room boundaries and place internal doors on those boundaries, not inside rooms.
+ plan.doors=[];
+ const eps=.002;
+ for(let i=0;i<plan.rooms.length;i++)for(let j=i+1;j<plan.rooms.length;j++){
+  const a=plan.rooms[i],b=plan.rooms[j];
+  const y0=Math.max(a.y,b.y),y1=Math.min(a.y+a.h,b.y+b.h),x0=Math.max(a.x,b.x),x1=Math.min(a.x+a.w,b.x+b.w);
+  if(Math.abs(a.x+a.w-b.x)<eps&&y1-y0>.95)plan.doors.push({id:"di"+i+"-"+j,orientation:"vertical",x:b.x,y:(y0+y1)/2-.45,w:.9,h:.9});
+  else if(Math.abs(b.x+b.w-a.x)<eps&&y1-y0>.95)plan.doors.push({id:"di"+i+"-"+j,orientation:"vertical",x:a.x,y:(y0+y1)/2-.45,w:.9,h:.9});
+  else if(Math.abs(a.y+a.h-b.y)<eps&&x1-x0>.95)plan.doors.push({id:"di"+i+"-"+j,orientation:"horizontal",x:(x0+x1)/2-.45,y:b.y,w:.9,h:.9});
+  else if(Math.abs(b.y+b.h-a.y)<eps&&x1-x0>.95)plan.doors.push({id:"di"+i+"-"+j,orientation:"horizontal",x:(x0+x1)/2-.45,y:a.y,w:.9,h:.9});
+ }
+ plan.rooms.forEach(r=>{if(r.x>0)plan.walls.push({id:"v"+r.id,x:r.x,y:r.y,w:0,h:r.h,thickness:.12});if(r.y>0)plan.walls.push({id:"h"+r.id,x:r.x,y:r.y,w:r.w,h:0,thickness:.12})});
  return plan;
 }
-function readInput(){const area=Number($("area").value),w=Number($("width").value)||null,d=Number($("depth").value)||null;if(!Number.isFinite(area)||area<20||area>10000)throw Error("أدخل مساحة بين 20 و10,000 م².");if((w&&!d)||(!w&&d))throw Error("أدخل العرض والعمق معاً، أو اتركهما فارغين.");if(w&&d&&Math.abs(w*d-area)/area>.15)throw Error("تحقق من المساحة: حاصل ضرب العرض والعمق يختلف عن المساحة بأكثر من 15%.");return{type:$("buildingType").value,area,w,d,units:Number($("units").value)||0,floors:Number($("floors").value),notes:$("notes").value.trim()}}
+function readInput(){const area=Number($("area").value),w=Number($("width").value)||null,d=Number($("depth").value)||null;if(!Number.isFinite(area)||area<20||area>10000)throw Error("أدخل مساحة بين 20 و10,000 م².");if((w&&!d)||(!w&&d))throw Error("أدخل العرض والعمق معاً، أو اتركهما فارغين.");if(w&&d&&Math.abs(w*d-area)/area>.01)throw Error("المساحة لا تطابق العرض × العمق. صحح أحد القيم حتى لا ينتج مخطط بمساحة غير دقيقة (السماح 1%).");return{type:$("buildingType").value,area:w&&d?w*d:area,w,d,units:Number($("units").value)||0,floors:Number($("floors").value),notes:$("notes").value.trim()}}
 function generate(){try{const input=readInput();state.project=input;state.proposals=[0,1,2].map(v=>buildLayout(input,v));$("proposalSection").hidden=false;$("proposalMeta").textContent=round(input.area)+" م² · "+(input.w?round(input.w)+" × "+round(input.d)+" م":"أبعاد مقترحة");$("proposalCards").innerHTML="";state.proposals.forEach((p,i)=>{const card=document.createElement("article");card.className="proposal-card";card.innerHTML='<h3>'+titles[i]+'</h3><p>'+descs[i]+'</p><svg viewBox="0 0 '+(p.w*1000+400)+' '+(p.d*1000+400)+'" aria-hidden="true"><rect x="200" y="200" width="'+p.w*1000+'" height="'+p.d*1000+'" fill="#fafaf7" stroke="#293a4b" stroke-width="55"/>'+p.rooms.map(r=>'<rect x="'+(200+r.x*1000)+'" y="'+(200+r.y*1000)+'" width="'+r.w*1000+'" height="'+r.h*1000+'" fill="#fafaf7" stroke="#526273" stroke-width="25"/><text x="'+(200+(r.x+r.w/2)*1000)+'" y="'+(200+(r.y+r.h/2)*1000)+'" font-size="130" text-anchor="middle" fill="#394b5c">'+r.name+'</text>').join("")+'</svg><p>'+p.rooms.length+' فراغات · '+round(p.area)+' م²</p><span class="choose">فتح هذا المقترح ←</span>';card.addEventListener("click",()=>openProposal(i));$("proposalCards").appendChild(card)});$("proposalSection").scrollIntoView({behavior:"smooth",block:"start"})}catch(e){alert(e.message)}}
 function clone(o){return JSON.parse(JSON.stringify(o))}
 function snapshot(){if(!state.current)return;state.history.push(clone(state.current));if(state.history.length>50)state.history.shift();state.future=[]}
@@ -62,8 +70,8 @@ function render(){if(!state.current)return;const p=state.current,W=mm(p.w),H=mm(
  p.rooms.forEach(r=>{const g=el("g",{"data-room":r.id,class:"room-group"},arch);el("rect",{x:mm(r.x),y:mm(r.y),width:mm(r.w),height:mm(r.h),class:"room-shape","data-room":r.id},g);textNode(g,mm(r.x+r.w/2),mm(r.y+r.h*.48),r.name,"room-label");textNode(g,mm(r.x+r.w/2),mm(r.y+r.h*.48)+230,round(r.w)+" × "+round(r.h)+" م","room-area");});
  // Openings: conventional symbols placed on appropriate exterior edges.
  p.openings.forEach(o=>{const x=mm(o.x),y=mm(o.y),w=mm(o.w);if(o.kind==="window"){el("line",{x1:x,y1:y,x2:x+w,y2:y,class:"window-line"},arch);el("line",{x1:x,y1:y-65,x2:x+w,y2:y-65,stroke:"#4b9daf","stroke-width":18},arch)}else{el("line",{x1:x,y1:y,x2:x+w,y2:y,stroke:"#fffefa","stroke-width":125},arch);el("path",{d:"M "+x+" "+y+" q "+w+" 0 "+w+" "+w,class:"door-arc"},arch);el("line",{x1:x,y1:y,x2:x+w,y2:y,class:"door-leaf"},arch)}});
- // Internal door symbols at the first edge of each room as graphic conventions.
- p.rooms.slice(1).forEach((r,i)=>{const x=mm(r.x),y=mm(r.y),len=mm(Math.min(.9,r.w*.22));el("line",{x1:x,y1:y+mm(Math.min(.35,r.h*.18)),x2:x+len,y2:y+mm(Math.min(.35,r.h*.18)),stroke:"#fffefa","stroke-width":110},arch);el("path",{d:"M "+x+" "+(y+mm(Math.min(.35,r.h*.18)))+" A "+len+" "+len+" 0 0 1 "+(x+len)+" "+(y+mm(Math.min(.35,r.h*.18))+len),class:"door-arc"},arch)});
+ // Internal door openings are centered on detected shared walls.
+ (p.doors||[]).forEach(d=>{const x=mm(d.x),y=mm(d.y),len=mm(d.w);if(d.orientation==="horizontal"){el("line",{x1:x,y1:y,x2:x+len,y2:y,stroke:"#fffefa","stroke-width":150},arch);el("line",{x1:x,y1:y,x2:x,y2:y-len,class:"door-leaf"},arch);el("path",{d:"M "+x+" "+(y-len)+" A "+len+" "+len+" 0 0 1 "+(x+len)+" "+y,class:"door-arc"},arch)}else{el("line",{x1:x,y1:y,x2:x,y2:y+len,stroke:"#fffefa","stroke-width":150},arch);el("line",{x1:x,y1:y,x2:x+len,y2:y,class:"door-leaf"},arch);el("path",{d:"M "+(x+len)+" "+y+" A "+len+" "+len+" 0 0 1 "+x+" "+(y+len),class:"door-arc"},arch)}});
  // Manual walls / openings
  (p.walls||[]).forEach(w=>el("line",{x1:mm(w.x),y1:mm(w.y),x2:mm(w.x+w.w),y2:mm(w.y+w.h),stroke:"#172839","stroke-width":w.thickness?mm(w.thickness):70},arch));
  const dims=el("g",{class:"layer-dimensions",display:state.layers.dimensions?"":"none"},root);dimension(dims,0,0,W,-850,round(p.w)+" m");dimension(dims,0,0,-950,H,round(p.d)+" m");
