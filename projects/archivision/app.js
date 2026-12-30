@@ -47,7 +47,7 @@ function buildLayout(input,variant){
  plan.openings.push({id:"d-main",kind:"door",x:w*.47,y:d-.035,w:1,h:.035,edge:"south",label:"مدخل"});
  plan.rooms.forEach((r,i)=>{if(r.kind==="bath"||r.kind==="kitchen"||r.kind==="service"){plan.plumbing.push({id:"p"+i,kind:r.kind==="bath"?"bath":"sink",x:r.x+r.w*.52,y:r.y+r.h*.5,roomId:r.id})}
  if(r.kind!=="hall"){plan.electrical.push({id:"e"+i,kind:"light",x:r.x+r.w*.5,y:r.y+r.h*.48,roomId:r.id});plan.electrical.push({id:"s"+i,kind:"socket",x:r.x+r.w*.16,y:r.y+r.h*.82,roomId:r.id})}
- if(Math.abs(r.y)<.001&&r.w>2.2&&r.kind!=="bath"&&r.kind!=="storage")plan.openings.push({id:"w"+i,kind:"window",x:r.x+r.w*.45,y:0,w:Math.min(1.8,r.w*.35),h:.06,edge:"north",roomId:r.id});
+ if(Math.abs(r.y)<.001&&r.w>2.2&&r.kind!=="bath"&&(r.kind!=="storage"||["warehouse","workshop"].includes(input.type)))plan.openings.push({id:"w"+i,kind:"window",x:r.x+r.w*.45,y:0,w:Math.min(r.kind==="storage"?.9:1.8,r.w*.35),h:.06,edge:"north",roomId:r.id});
  });
  // Detect shared room boundaries and place internal doors on those boundaries, not inside rooms.
  plan.doors=[];
