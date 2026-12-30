@@ -1,25 +1,29 @@
-# ArchiVision AI
+# ArchiVision AI · 2D Studio
 
-An Arabic-first, responsive architectural concept editor inside AI Company HQ.
+Arabic-first 2D architectural concept-planning workspace inside Abdullah Darwish AI Company HQ.
 
-## Current capabilities
-- Arabic design brief parser that distinguishes explicit room dimensions (for example 10 × 12 m) from area values (for example 120 m²), with a local rule-based editable concept layout. This is not a connected generative AI model.
-- Browser speech-to-text where supported by the browser; recognition behavior and audio processing are controlled by the browser/provider, not by a paid API bundled with this project.
-- Dimensioned rectangular room boundary with width, depth and ceiling-height controls.
-- 2D furniture/object placement, selection, drag-to-move, drag-to-draw axis-aligned walls with 0.25 m snapping, delete, undo/redo, zoom and editable object dimensions.
-- Room dimension changes and object resizing are bounded to valid room dimensions and participate in undo history.
-- Per-object material presets.
-- 3D preview presets for floor and wall finishes, warm/neutral/cool light temperature, adjustable preview intensity, and optional ceiling visibility. These are visual controls, not photometric simulation.
-- 3D room preview whose floor and perimeter walls follow the room dimensions, with procedural canvas-based wood, marble, tile, fabric and concrete surface textures, layered recessed ceiling lights, and detailed bed/sofa/table/kitchen/door/window/plant geometry.
-- Design direction presets (calm modern, contemporary luxury, minimal and warm natural) to influence the concept layout.
-- A room-zone concept generator that separates bedroom bays with editable partition lines, then places a shared kitchen, dining and lounge zone; a second control creates an alternate mirrored arrangement.
-- Arabic and Persian digit normalization in the brief parser, dimension parsing for forms such as 10 × 12, and area parsing for square-metre descriptions.
-- Procedural PBR-style surface relief using generated bump maps, physically based roughness, ACES tone mapping and a secondary fill light in the Three.js preview. These remain generated procedural materials, not scanned manufacturer textures.
-- Local browser save, SVG plan export, JSON project export and a simplified OBJ + MTL massing export that can be imported into Blender for further modeling. OBJ export is a blockout, not a detailed or parametric BIM model.
-- Local Blender model import: users can load a GLB file (up to 50 MB) into the current 3D scene for the active browser session. The model is centered in the room and scaled down only if it exceeds the room envelope. The file is not uploaded to a server and is not persisted to localStorage.
-- Optional live PBR library powered by the free Poly Haven API: 1K diffuse, OpenGL normal and roughness maps for Wood Floor, Marble 01, Fabric Leather 01, White Plaster 02 and Concrete Floor 01. Maps are loaded on demand in the 3D view and cached for the browser session. A visible Powered by Poly Haven credit is included. API access is free without an API key; the API requires a unique application referrer/user-agent. The browser sends the project origin as the referrer.
-- Material reference pages: [Wood Floor](https://polyhaven.com/a/wood_floor), [Marble 01](https://polyhaven.com/a/marble_01), [Fabric Leather 01](https://polyhaven.com/a/fabric_leather_01), [White Plaster 02](https://polyhaven.com/a/white_plaster_02), [Concrete Floor 01](https://polyhaven.com/a/concrete_floor_01). Assets are CC0.
-- No paid API or paid service is used.
+## Rebuilt 2D scope
 
-## Limitations
-This is a concept visualization tool, not CAD/BIM, structural engineering, code-compliance checking, photometric simulation or a construction-ready plan. The room is currently a single rectangular shell; doors/windows and interior partitions are simplified symbols. Procedural color and bump textures remain the fallback when the live Poly Haven API or CDN is unavailable. The live PBR button requires internet access and a browser that permits cross-origin API and texture requests. The API is best-effort and does not provide an uptime guarantee. The current generator is a deterministic rule-based concept assistant with limited layout variety, not a generative architectural AI. OBJ/MTL export provides a simple geometry handoff to Blender; it does not transfer the Three.js scene lighting, scanned texture maps or CAD/BIM metadata. Imported GLB assets are preview-only in the current session and are not yet editable as individual 2D objects or included in OBJ re-export. The alternate arrangement mirrors selected furniture placement and should be reviewed for circulation clearances. The local design rules are not equivalent to a professional human architect or a generative AI model. Speech recognition support and data handling depend on the browser. Three.js is loaded from jsDelivr, so the 3D view needs internet access. Verify dimensions, accessibility, fire egress, structure, MEP and local building requirements with qualified professionals before construction.
+- Project intake for villas/homes, apartments, chalets, schools, farms/agricultural buildings, restaurants, offices, retail, warehouses and custom buildings.
+- Area-first generation, with optional explicit width and depth. Explicit dimensions are checked against the entered area before generation.
+- Three alternative zoning concepts for each brief.
+- Separate visibility controls for the architectural plan, dimensions, conceptual electrical layout, and conceptual plumbing/drainage layout.
+- Room-area schedule, overall dimensions, room labels, north indicator, drawing sheet and schematic symbols.
+- 2D editing tools for selecting/moving rooms, adding schematic walls, doors, windows and rooms, and editing room coordinates and dimensions.
+- Undo/redo, zoom by wheel, pan by dragging empty drawing canvas, local browser save/restore, SVG export and browser print-to-PDF.
+- Basic project-type room programs and initial code-review checklist mapped to the official Saudi Building Code family: SBC 201, SBC 401, SBC 501, SBC 601/602, SBC 701/702, SBC 801 and, where applicable, SBC 1101/1102.
+- Free, local rule-based generation. No paid APIs or subscriptions are integrated.
+
+## Important technical limitations
+
+This version is a rule-based concept zoning tool, not a generative AI architect, CAD/BIM authoring system, structural design package, or permit-ready drawing system. The three concepts are different zoning arrangements, not independently engineered architectural solutions. It does not calculate setbacks, occupancy loads, fire egress compliance, accessibility, structural members, HVAC loads, electrical demand, pipe sizing, drainage slopes, or hydraulic/photometric performance. Electrical and plumbing symbols are indicative placeholders only; they are not construction routing or circuit design. The initial space planning uses rectangular zoning and should be treated as a starting geometry for professional editing. It does not yet include site boundaries, setbacks, stair/shaft cores, detailed door swings and window schedules, column grids, or a fully parametric wall/door/window model.
+
+Saudi Building Code references are a checklist for professional review, not an automated compliance verdict. Applicable code parts depend on occupancy, height, building classification, project location, and current authority requirements. Final plans require verification and approval by a Saudi-licensed engineering office and the competent authority.
+
+## Official reference
+
+- [Saudi Building Code 2024 portal](https://sbc.gov.sa/Ar/BC/Pages/BuildingCode/BC.aspx?year=2024)
+
+## Run
+
+Open `index.html` through the HQ project link or a static web server. No build step is required.
