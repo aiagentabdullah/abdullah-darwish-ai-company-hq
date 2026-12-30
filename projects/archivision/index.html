@@ -2,62 +2,48 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101827"><meta name="description" content="استوديو تصور معماري ثنائي وثلاثي الأبعاد.">
-<title>ArchiVision AI | Architectural Studio</title><link rel="stylesheet" href="app.css">
+<meta name="theme-color" content="#0b1421"><meta name="description" content="ArchiVision AI 2D architectural planning studio">
+<title>ArchiVision AI | 2D Studio</title><link rel="stylesheet" href="app.css">
 </head>
 <body>
-<header><a href="../../">← AI COMPANY HQ</a><strong>ArchiVision AI <small>ARCHITECTURAL DESIGN STUDIO</small></strong><button id="save">حفظ المشروع</button></header>
+<header class="topbar"><a class="back" href="../../">← مركز القيادة</a><div class="brand"><span class="brandmark">AV</span><div><b>ARCHIVISION <i>AI</i></b><small>2D ARCHITECTURAL STUDIO</small></div></div><div class="top-actions"><span class="save-state" id="saveState">جاهز</span><button class="btn subtle" id="saveBtn">حفظ المشروع</button></div></header>
 <main>
-<section class="hero"><p>TEXT · VOICE · 2D · 3D</p><h1>صمّم مساحتك، وعدّلها، وشاهدها من كل زاوية</h1>
-<textarea id="brief" placeholder="مثال: صمم شقة 120 متر مربع، 3 غرف نوم، صالة مفتوحة ومطبخ، بطابع مودرن وألوان دافئة..."></textarea>
-<label class="style-picker">توجه التصميم <select id="designStyle"><option value="modern">مودرن هادئ</option><option value="luxury">فاخر معاصر</option><option value="minimal">مينيمال</option><option value="warm">طبيعي دافئ</option></select></label>
-<div class="actions"><button id="voice">🎙 وصف صوتي</button><span id="voice-status">الصوت يعتمد على دعم المتصفح وقد يستخدم خدمة التعرف التابعة له؛ لا توجد واجهة صوت مدفوعة مدمجة</span><button id="generate">✦ إنشاء تصميم معماري</button><button id="generateAlt" type="button">◈ ابتكر توزيعاً بديلاً</button></div>
-<small>محرك تصميم تصوري محلي ينشئ مناطق نوم ومعيشة وطعام ومطبخ وفق الأبعاد وعدد الغرف. يمكن توليد بديل قابل للتحرير. لا يدّعي استخدام نموذج توليدي خارجي.</small></section>
-<div class="workspace">
-<aside><h2>أدوات التصميم</h2><p>اختر الأثاث وانقر لوضعه. لرسم جدار، اسحب من نقطة البداية إلى النهاية داخل الغرفة.</p>
-<div class="tools">
-<button data-tool="select" class="active">تحديد وتحريك</button><button data-tool="wall">جدار</button><button data-tool="door">باب</button><button data-tool="window">نافذة</button><button data-tool="sofa">أريكة</button><button data-tool="bed">سرير</button><button data-tool="table">طاولة</button><button data-tool="chair">كرسي</button><button data-tool="kitchen">مطبخ</button><button data-tool="plant">نبات</button><button data-tool="delete">حذف</button>
+<section class="intro"><div><p class="eyebrow">مساحة واحدة، ثلاثة حلول معمارية</p><h1>من المساحة إلى مخطط قابل للتحرير</h1><p class="sub">أنشئ ثلاثة تصورات أولية، افحص الطبقات الهندسية، ثم عدّل المخطط وصدّره.</p></div><div class="intro-tag">2D · LAYERS · DIMENSIONS · MEP</div></section>
+<section class="brief-panel">
+<div class="panel-heading"><div><span class="step">01</span><div><h2>بيانات المشروع</h2><p>أدخل المساحة، وسيُقترح شكل مبدئي قابل للتعديل.</p></div></div><span class="free-tag">محرك محلي مجاني</span></div>
+<div class="form-grid">
+<label>نوع المشروع<select id="buildingType"><option value="villa">فيلا / منزل</option><option value="apartment">شقة</option><option value="chalet">شاليه / استراحة</option><option value="school">مدرسة</option><option value="farm">مزرعة / مبنى زراعي</option><option value="restaurant">مطعم / مقهى</option><option value="office">شركة / مكاتب</option><option value="shop">محل تجاري</option><option value="warehouse">مستودع</option><option value="custom">مبنى آخر</option></select></label>
+<label>المساحة الإجمالية (م²)<input id="area" type="number" min="20" max="10000" value="240" step="1"></label>
+<label>العرض (م) <input id="width" type="number" min="4" max="200" placeholder="اختياري"></label>
+<label>العمق (م) <input id="depth" type="number" min="4" max="200" placeholder="اختياري"></label>
+<label>عدد غرف النوم / الوحدات <input id="units" type="number" min="0" max="40" value="3"></label>
+<label>عدد الأدوار <select id="floors"><option value="1">دور واحد</option><option value="2">دوران</option><option value="3">3 أدوار</option><option value="4">4 أدوار فأكثر</option></select></label>
+<label class="wide">متطلبات إضافية <input id="notes" type="text" placeholder="مثال: مجلس مستقل، فناء داخلي، فصل إداري، مطبخ تحضيري..."></label>
 </div>
-<hr><h3>أبعاد المساحة</h3>
-<label>العرض (م) <input id="roomWidth" type="number" min="2" max="40" step=".5" value="10"></label>
-<label>العمق (م) <input id="roomDepth" type="number" min="2" max="40" step=".5" value="12"></label>
-<label>ارتفاع السقف (م) <input id="height" type="number" min="2" max="8" step=".1" value="3"></label>
-<div class="actions compact"><button id="applyRoom">تطبيق الأبعاد</button><button id="fit">ملاءمة العرض</button></div>
-<hr><h3>خصائص العنصر المحدد</h3><p id="props">حدد عنصراً لعرض خصائصه.</p>
-<div class="property-grid"><label>X (م)<input id="propX" type="number" step=".25"></label><label>Y (م)<input id="propY" type="number" step=".25"></label><label>العرض<input id="propW" type="number" min=".1" step=".1"></label><label>العمق<input id="propH" type="number" min=".1" step=".1"></label></div>
-<label>الخامة <select id="material"><option value="oak">خشب طبيعي</option><option value="stone">حجر فاتح</option><option value="fabric">قماش رملي</option><option value="glass">زجاج</option><option value="dark">فحمي</option><option value="white">أبيض</option></select></label>
-<hr><h3>الخامات والإضاءة في 3D</h3>
-<div class="pbr-library">
-<button id="loadPbr" type="button">✦ تحميل خامات واقعية PBR</button>
-<p id="pbrCredit">خامات CC0 مجانية من Poly Haven. يتطلب التحميل اتصالاً بالإنترنت.</p>
-<div class="pbr-links">
-<a href="https://polyhaven.com/a/wood_floor" target="_blank" rel="noopener">خشب الأرضيات</a>
-<a href="https://polyhaven.com/a/marble_01" target="_blank" rel="noopener">رخام</a>
-<a href="https://polyhaven.com/a/fabric_leather_01" target="_blank" rel="noopener">جلد المفروشات</a>
-<a href="https://polyhaven.com/a/white_plaster_02" target="_blank" rel="noopener">لياسة الجدران</a>
-<a href="https://polyhaven.com/a/concrete_floor_01" target="_blank" rel="noopener">خرسانة</a>
-</div><small>Powered by Poly Haven · CC0</small></div>
-<label>خامة الأرضية <select id="floorMaterial"><option value="wood">خشب دافئ</option><option value="marble">رخام فاتح</option><option value="concrete">خرسانة ناعمة</option><option value="tile">بلاط رملي</option></select></label>
-<label>لون الجدران <select id="wallMaterial"><option value="warm">أبيض دافئ</option><option value="sand">رملي</option><option value="cool">رمادي بارد</option><option value="dark">فحمي</option></select></label>
-<label>حرارة الإضاءة <select id="lightTemperature"><option value="warm">دافئة 2700K</option><option value="neutral" selected>محايدة 4000K</option><option value="cool">باردة 5500K</option></select></label>
-<label>شدة الإضاءة <input id="lightIntensity" type="range" min=".5" max="3" step=".1" value="1.5"></label>
-<label class="check-label"><input id="showCeiling" type="checkbox"> إظهار السقف في المنظور</label>
-<hr><div class="model-import">
-<h3>استيراد نماذج Blender</h3>
-<label for="gltfFile">اختر ملف GLB من Blender</label>
-<input id="gltfFile" type="file" accept=".glb,model/gltf-binary">
-<button id="clearGlb" type="button">إزالة النموذج المستورد</button>
-<small>يُعرض النموذج في مشهد 3D الحالي. الحد 50 MB، والاستيراد متاح للجلسة الحالية فقط. صدّر من Blender بصيغة glTF Binary (.glb).</small>
+<div class="generate-row"><p id="inputHint">إذا أدخلت العرض والعمق، تُستخدم الأبعاد الفعلية بدلاً من افتراض شكل المساحة.</p><button class="btn primary" id="generate">✦ إنشاء 3 مقترحات</button></div>
+</section>
+<section class="proposals" id="proposalSection" hidden><div class="section-title"><div><span class="step">02</span><div><h2>المقترحات المعمارية</h2><p>اختر توزيعاً لفتحه في مساحة العمل.</p></div></div><span id="proposalMeta"></span></div><div class="proposal-grid" id="proposalCards"></div></section>
+<section class="workbench" id="workbench" hidden>
+<div class="work-head"><div><span class="step">03</span><div><h2 id="planTitle">مخطط المشروع</h2><p id="planMeta">المقياس نسبي، والأبعاد بالمتر.</p></div></div><div class="work-actions"><button class="btn subtle" id="undo">↶ تراجع</button><button class="btn subtle" id="redo">↷ إعادة</button><button class="btn subtle" id="fit">ملاءمة</button><button class="btn subtle" id="exportSvg">تصدير SVG</button><button class="btn primary" id="print">PDF / طباعة</button></div></div>
+<div class="layerbar"><span class="layer-label">طبقات الرسم</span>
+<label class="layer-toggle"><input type="checkbox" data-layer="architecture" checked><i class="swatch arch"></i> المعماري</label>
+<label class="layer-toggle"><input type="checkbox" data-layer="dimensions" checked><i class="swatch dim"></i> القياسات</label>
+<label class="layer-toggle"><input type="checkbox" data-layer="electrical" checked><i class="swatch elec"></i> الكهرباء</label>
+<label class="layer-toggle"><input type="checkbox" data-layer="plumbing" checked><i class="swatch plumb"></i> الصحي والصرف</label>
 </div>
-<div class="tools utility"><button id="undo">↶ تراجع</button><button id="redo">↷ إعادة</button><button id="zoomIn">＋ تكبير</button><button id="zoomOut">－ تصغير</button><button id="clear">مسح المخطط</button><button id="svg">تصدير SVG</button><button id="json">تصدير JSON</button><button id="obj">تصدير نموذج Blender (OBJ)</button></div>
-<p class="hint">اسحب العناصر لتحريكها. غيّر أبعاد العنصر من حقول الخصائص. كل القياسات بالمتر. يمكنك تصدير نموذج OBJ مع ملف MTL واستيرادهما في Blender لمواصلة الإظهار والتطوير.</p>
+<div class="drawing-layout">
+<aside class="tool-panel">
+<h3>أدوات التحرير</h3><div class="tool-list">
+<button class="tool active" data-tool="select">⌖ تحديد وتحريك</button><button class="tool" data-tool="wall">╱ رسم جدار</button><button class="tool" data-tool="door">▱ إضافة باب</button><button class="tool" data-tool="window">▤ إضافة نافذة</button><button class="tool" data-tool="room">▦ إضافة غرفة</button><button class="tool" data-tool="delete">× حذف عنصر</button>
+</div>
+<div class="tool-divider"></div><h3>العنصر المحدد</h3><div id="selectionInfo" class="selection-info">اختر غرفة أو عنصراً من المخطط.</div>
+<div class="prop-grid"><label>X (م)<input id="editX" type="number" step=".1"></label><label>Y (م)<input id="editY" type="number" step=".1"></label><label>العرض<input id="editW" type="number" step=".1" min=".2"></label><label>العمق<input id="editH" type="number" step=".1" min=".2"></label></div><button class="btn subtle full" id="applyProps">تطبيق التعديلات</button>
+<div class="tool-divider"></div><h3>بيانات المساحات</h3><div id="roomSchedule" class="schedule"></div>
 </aside>
-<section class="editor"><nav><button data-view="2d" class="active">مخطط 2D</button><button data-view="3d">منظور 3D</button><span id="state">جاهز</span></nav>
-<div id="plan"><canvas id="canvas" width="1200" height="850"></canvas></div><div id="stage" class="hidden"></div><footer id="notes">ابدأ بوصف المساحة أو أضف العناصر يدوياً.</footer></section>
+<div class="drawing-area"><div class="drawing-toolbar"><span>MODEL SPACE <b>1:100*</b></span><span>اسحب للتحريك · عجلة للتكبير</span><span id="cursorReadout">X 0.00 · Y 0.00</span></div><div id="drawingViewport"><svg id="planSvg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="المخطط المعماري ثنائي الأبعاد"></svg></div><div class="drawing-footer"><span id="drawStatus">المخطط جاهز للتحرير</span><span id="scaleReadout">الوحدات: متر</span></div></div>
 </div>
-<section class="lower"><article><h3>الخامات والإضاءة</h3><p>اختر خامة من خصائص العنصر. إضاءة 3D الحالية إضاءة عرض تقريبية وليست محاكاة ضوئية هندسية.</p><div class="swatches"><i></i><i></i><i></i><i></i><i></i></div></article>
-<article><h3>ملاحظة هندسية</h3><p>هذه أداة تصور مفاهيمي. لا تمثل مخطط CAD/BIM أو مخططاً إنشائياً معتمداً، ويجب مراجعة الأبعاد والاشتراطات مع مختص مرخص قبل التنفيذ.</p></article></section>
-</main>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
-<script src="app.js"></script>
-</body></html>
+<section class="validation"><div class="validation-head"><div><span class="step">04</span><div><h3>مراجعة أولية للكود السعودي</h3><p>قائمة تنبيه وليست شهادة مطابقة أو اعتماد.</p></div></div><span class="review-tag">يتطلب مراجعة مختص</span></div><div id="validationList" class="validation-list"></div><p class="code-note">مرجع الأكواد الرسمي: <a href="https://sbc.gov.sa/Ar/BC/Pages/BuildingCode/BC.aspx?year=2024" target="_blank" rel="noopener">مركز كود البناء السعودي، إصدار 2024</a>. يختلف نطاق الكود حسب تصنيف المبنى وارتفاعه واستخدامه والجهة المختصة.</p></section>
+<section class="material-panel"><div class="validation-head"><div><span class="step">05</span><div><h3>جدول أولي للمكونات والمواد</h3><p>تقدير كمي مبدئي مستخرج من هندسة المخطط، وليس حصر كميات تنفيذياً.</p></div></div></div><div id="materialSchedule"></div></section>
+</section>
+<footer>ArchiVision AI · 2D Concept Engine · لا يُستخدم للتنفيذ أو الترخيص قبل تدقيق واعتماد مهندس/مكتب هندسي مرخص.</footer>
+</main><script src="app.js"></script></body></html>
