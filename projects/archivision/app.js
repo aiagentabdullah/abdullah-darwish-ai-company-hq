@@ -21,7 +21,7 @@ function normalizeRooms(type,count,area){let base=(templates[type]||templates.cu
  const sum=base.reduce((s,x)=>s+x[2],0);return base.map(x=>({...({name:x[0],kind:x[1],area:area*x[2]/sum})}));}
 function buildLayout(input,variant){
  const area=input.area;let w=input.w,d=input.d;if(!w||!d){const ratio=[1.18,1.05,.92][variant];w=Math.sqrt(area*ratio);d=area/w}
- const actual=w*d,rooms=normalizeRooms(input.type,input.units,actual);
+ const actual=w*d,rooms=normalizeRooms(input.type,input.units,actual);if(variant===2)rooms.reverse();
  // Grid-based zoning with two or three columns; the dimensions are explicit and all rooms remain inside the shell.
  const cols=variant===2?2:variant===1?3:2,margin=0,usableW=w,usableD=d;
  let colWidths=cols===2?[usableW*.48,usableW*.52]:[usableW*.34,usableW*.33,usableW*.33];
