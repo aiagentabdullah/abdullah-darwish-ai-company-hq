@@ -21,7 +21,11 @@ function normalizeRooms(type,count,area){let base=(templates[type]||templates.cu
  const sum=base.reduce((s,x)=>s+x[2],0);return base.map(x=>({...({name:x[0],kind:x[1],area:area*x[2]/sum})}));}
 function buildLayout(input,variant){
  const area=input.area;let w=input.w,d=input.d;if(!w||!d){const ratio=[1.18,1.05,.92][variant];w=Math.sqrt(area*ratio);d=area/w}
- const actual=w*d,rooms=normalizeRooms(input.type,input.units,actual);if(variant===2)rooms.reverse();
+ const actual=w*d,rooms=normalizeRooms(input.type,input.units,actual);
+ const extraProgram=[["مجلس","lounge",/مجلس/],["غرفة خادمة","bed",/خادمة|عاملة/],["غرفة غسيل","service",/غسيل|غسالة/],["مصلى","hall",/مصلى|صلاة/],["مخزن إضافي","storage",/مخزن|مستودع إضافي/],["مكتب مستقل","office",/مكتب مستقل|مكتب خاص/]];
+ const extras=extraProgram.filter(([name,,re])=>re.test(input.notes||"")&&!rooms.some(r=>r.name===name));
+ if(extras.length){const reserve=Math.min(.28,extras.length*.07);rooms.forEach(r=>r.area*=1-reserve);extras.forEach(([name,kind])=>rooms.push({name,kind,area:actual*reserve/extras.length}));}
+ if(variant===2)rooms.reverse();
  // Grid-based zoning with two or three columns; the dimensions are explicit and all rooms remain inside the shell.
  const cols=variant===2?2:variant===1?3:2,margin=0,usableW=w,usableD=d;
  let colWidths=cols===2?[usableW*.48,usableW*.52]:[usableW*.34,usableW*.33,usableW*.33];
