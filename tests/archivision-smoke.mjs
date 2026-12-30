@@ -22,7 +22,7 @@ for (const marker of [
   "function snapOpening(p,kind)",
   "function pointerDown(e)",
   "function pointerMove(e)",
-  "function pointerUp()",
+  "function pointerUp(",
   "function readInput()",
   "function generate()",
   "function render()",
