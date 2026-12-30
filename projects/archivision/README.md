@@ -5,8 +5,8 @@ Arabic-first 2D architectural concept-planning workspace inside Abdullah Darwish
 ## Rebuilt 2D scope
 
 - Project intake for villas/homes, apartments, chalets, schools, farms/agricultural buildings, restaurants, offices, retail, warehouses and custom buildings.
-- Area-first generation, with optional explicit width and depth. Explicit dimensions are checked against the entered area before generation.
-- Three alternative zoning concepts for each brief.
+- Area-first generation, with optional explicit width and depth. Explicit dimensions are checked against the entered area before generation. Selected brief keywords can add extra requested spaces such as a majlis, laundry room, prayer room, maid room, store or private office.
+- Three alternative zoning concepts for each brief, with the ground floor shown in this first 2D iteration.
 - Separate visibility controls for the architectural plan, dimensions, conceptual electrical layout, and conceptual plumbing/drainage layout.
 - Room-area schedule, overall dimensions, room labels, north indicator, drawing sheet and schematic symbols.
 - 2D editing tools for selecting/moving rooms, adding schematic walls, doors, windows and rooms, and editing room coordinates and dimensions.
