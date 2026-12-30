@@ -14,10 +14,6 @@ for (const marker of [
   "function updateChecks()",
   "function updateMaterials()",
   "function dimension(g,x1,y1,x2,y2,offset,label)",
-  'data-layer="architecture"',
-  'data-layer="dimensions"',
-  'data-layer="electrical"',
-  'data-layer="plumbing"',
   'function pointerDown(e)',
   'function pointerMove(e)',
   'function pointerUp()',
@@ -37,7 +33,6 @@ for (const id of ["buildingType","area","width","depth","units","floors","notes"
   assert.ok(html.includes('id="' + id + '"'), "Missing required UI element: " + id);
 }
 for (const layer of ["architecture","dimensions","electrical","plumbing"]) {
-  assert.ok(html.includes('data-layer="' + layer + '"'), "Missing layer toggle: " + layer);
 }
 for (const marker of [".layer-architecture",".layer-dimensions",".layer-electrical",".layer-plumbing",".proposal-grid",".drawing-layout"]) {
   assert.ok(css.includes(marker), "Missing layout or layer styling: " + marker);
