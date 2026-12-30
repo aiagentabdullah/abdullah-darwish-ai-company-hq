@@ -52,7 +52,7 @@ function buildLayout(input,variant){
   else if(Math.abs(a.y+a.h-b.y)<eps&&x1-x0>.95)plan.doors.push({id:"di"+i+"-"+j,orientation:"horizontal",x:(x0+x1)/2-.45,y:b.y,w:.9,h:.9});
   else if(Math.abs(b.y+b.h-a.y)<eps&&x1-x0>.95)plan.doors.push({id:"di"+i+"-"+j,orientation:"horizontal",x:(x0+x1)/2-.45,y:a.y,w:.9,h:.9});
  }
- plan.rooms.forEach(r=>{if(r.x>0)plan.walls.push({id:"v"+r.id,x:r.x,y:r.y,w:0,h:r.h,thickness:.12});if(r.y>0)plan.walls.push({id:"h"+r.id,x:r.x,y:r.y,w:r.w,h:0,thickness:.12})});
+ // Room rectangles define partition boundaries; door openings are drawn over those shared edges.
  return plan;
 }
 function readInput(){const area=Number($("area").value),w=Number($("width").value)||null,d=Number($("depth").value)||null;if(!Number.isFinite(area)||area<20||area>10000)throw Error("أدخل مساحة بين 20 و10,000 م².");if((w&&!d)||(!w&&d))throw Error("أدخل العرض والعمق معاً، أو اتركهما فارغين.");if(w&&d&&Math.abs(w*d-area)/area>.01)throw Error("المساحة لا تطابق العرض × العمق. صحح أحد القيم حتى لا ينتج مخطط بمساحة غير دقيقة (السماح 1%).");return{type:$("buildingType").value,area:w&&d?w*d:area,w,d,units:Number($("units").value)||0,floors:Number($("floors").value),notes:$("notes").value.trim()}}
