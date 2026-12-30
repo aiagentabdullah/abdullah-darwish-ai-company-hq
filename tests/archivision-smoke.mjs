@@ -55,7 +55,7 @@ assert.ok(app.includes("تم منع تداخل الغرف"), "Room movement must
 assert.ok(app.includes("site-boundary"), "Site boundary layer must be rendered");
 assert.ok(app.includes("drainMm"), "Plumbing fixtures must expose assumed pipe sizes");
 assert.ok(app.includes("حجم الجدار الخارجي"), "Quantity schedule must expose wall takeoff");
-assert.ok(app.includes("const exteriorOpening="), "External wall quantities must deduct only openings on the building perimeter");
+assert.ok(app.includes("exteriorOpening=o=>"), "External wall quantities must deduct only openings on the building perimeter");
 
 // Minimal DOM harness to exercise the actual generator and SVG renderer in Node.
 class MockElement {
