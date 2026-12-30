@@ -74,6 +74,8 @@ class MockElement {
   querySelectorAll() { return []; }
   getBoundingClientRect() { return { left: 0, top: 0, width: 1200, height: 660 }; }
   setPointerCapture() {}
+  createSVGPoint() { return { x: 0, y: 0, matrixTransform() { return { x: this.x, y: this.y }; } }; }
+  getScreenCTM() { return { inverse() { return null; } }; }
 }
 const elements = {};
 const get = (id) => elements[id] || (elements[id] = new MockElement(id));
@@ -131,6 +133,12 @@ get("buildingType").value = "villa";
 get("generate").onclick();
 get("proposalCards").children[0].listeners.click();
 assert.ok(["مصلى","غرفة غسيل","مجلس"].every((name) => get("roomSchedule").innerHTML.includes(name)), "Brief keywords must add requested spaces");
+toolElements.find((item) => item.dataset.tool === "furniture").listeners.click();
+get("planSvg").listeners.pointerdown({ clientX: 1000, clientY: 1000, pointerId: 1 });
+assert.ok(get("furnitureSchedule").innerHTML.includes("كنبة"), "Clicking inside a room must place the selected sofa and update its schedule");
+toolElements.find((item) => item.dataset.tool === "delete").listeners.click();
+get("planSvg").listeners.pointerdown({ clientX: 1000, clientY: 1000, pointerId: 2 });
+assert.ok(!get("furnitureSchedule").innerHTML.includes("كنبة"), "Delete tool must remove furniture under the cursor");
 const electricalToggle = layerElements.find((item) => item.dataset.layer === "electrical");
 electricalToggle.checked = false;
 electricalToggle.listeners.change();
