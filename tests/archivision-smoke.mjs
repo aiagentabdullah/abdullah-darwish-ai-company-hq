@@ -19,6 +19,7 @@ for (const marker of [
   "function updateChecks()",
   "function updateMaterials()",
   "function dimension(g,x1,y1,x2,y2,offset,label)",
+  "function snapOpening(p,kind)",
   "function pointerDown(e)",
   "function pointerMove(e)",
   "function pointerUp()",
@@ -44,6 +45,8 @@ for (const marker of [".layer-architecture",".layer-dimensions",".layer-electric
   assert.ok(css.includes(marker), "Missing layout or layer styling: " + marker);
 }
 assert.ok(html.includes("BuildingCode/BC.aspx?year=2024"), "Official SBC 2024 reference is missing");
+assert.ok(app.includes("اقترب من أحد الجدران"), "Door and window placement must snap to nearby walls");
+assert.ok(app.includes("vertical=o.orientation===\"vertical\""), "Vertical wall openings must render in the correct orientation");
 assert.ok(!app.includes("r.x=w*.04"), "Proposal geometry must not shift rooms and create false area gaps");
 assert.ok(app.includes("Math.abs(w*d-area)/area>.01"), "Explicit dimensions must match the stated area within 1%");
 assert.ok(app.includes("Math.abs(r.y)<.001"), "Generated windows must be on the exterior north edge only");
