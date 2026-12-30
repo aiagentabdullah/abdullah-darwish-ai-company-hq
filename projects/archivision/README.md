@@ -30,7 +30,7 @@ Open `index.html` through the HQ project link or a static web server. No build s
 
 ## Added engineering-oriented 2D tools
 
-- Click-to-place furniture catalog (sofas, beds, dining tables, desks, wardrobes, kitchen units, toilets and showers) with a live furniture schedule; click-to-delete furniture using the delete tool. Furniture placement prevents overlapping pieces.
+- Click-to-place furniture catalog (sofas, beds, dining tables, desks, wardrobes, kitchen units, toilets and showers) with a live furniture schedule; select and drag pieces, rotate by 90°, or click-to-delete with the delete tool. Furniture placement and movement prevent overlapping pieces.
 - Site envelope, setback line, and indicative parking bays. When survey dimensions are omitted, the site is a clearly assumed envelope around the building, not a surveyed parcel.
 - Wall drawing is orthogonalized and uses an editable thickness field (8–40 cm); room moves and dimension edits are rejected when they create room overlap.
 - Configurable door/window widths and a live opening schedule. Openings still snap to room edges and require manual verification of wall continuity, swing, fire rating and clear width.
