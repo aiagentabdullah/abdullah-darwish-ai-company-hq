@@ -27,3 +27,14 @@ Saudi Building Code references are a checklist for professional review, not an a
 ## Run
 
 Open `index.html` through the HQ project link or a static web server. No build step is required.
+
+## Added engineering-oriented 2D tools
+
+- Click-to-place furniture catalog (sofas, beds, dining tables, desks, wardrobes, kitchen units, toilets and showers) with a live furniture schedule; click-to-delete furniture using the delete tool.
+- Site envelope, setback line, and indicative parking bays. When survey dimensions are omitted, the site is a clearly assumed envelope around the building, not a surveyed parcel.
+- Wall drawing is orthogonalized and uses an editable thickness field (8–40 cm); room moves and dimension edits are rejected when they create room overlap.
+- Configurable door/window widths and a live opening schedule. Openings still snap to room edges and require manual verification of wall continuity, swing, fire rating and clear width.
+- A conceptual distribution board and circuit labels for lighting/socket points, plus type-based occupancy prompts in the Saudi-code review checklist.
+- Quantity schedule exposes assumptions (3 m wall height, 20 cm external wall, 15 cm partitions, indicative opening heights) and computes preliminary floor, wall, plaster and point counts from the plan.
+
+These features improve the editable concept model; they do not constitute coordinated construction drawings. Electrical load calculations, protection/earthing, hydraulic calculations, pipe diameter and drainage slope verification, fire/egress calculations, licensed SBC interpretation, surveyed plot/setback validation, and detailed BIM wall junction resolution remain professional-engineering tasks. Site setback and parking geometry are illustrative until a survey and local planning controls are supplied.
