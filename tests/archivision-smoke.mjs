@@ -44,9 +44,9 @@ for (const marker of [".layer-architecture",".layer-dimensions",".layer-electric
   assert.ok(css.includes(marker), "Missing layout or layer styling: " + marker);
 }
 assert.ok(html.includes("BuildingCode/BC.aspx?year=2024"), "Official SBC 2024 reference is missing");
-assert.ok(!app.result.content.includes("r.x=w*.04"), "Proposal geometry must not shift rooms and create false area gaps");
-assert.ok(app.result.content.includes("Math.abs(w*d-area)/area>.01"), "Explicit dimensions must match the stated area within 1%");
-assert.ok(app.result.content.includes("Math.abs(r.y)<.001"), "Generated windows must be on the exterior north edge only");
+assert.ok(!app.includes("r.x=w*.04"), "Proposal geometry must not shift rooms and create false area gaps");
+assert.ok(app.includes("Math.abs(w*d-area)/area>.01"), "Explicit dimensions must match the stated area within 1%");
+assert.ok(app.includes("Math.abs(r.y)<.001"), "Generated windows must be on the exterior north edge only");
 
 // Minimal DOM harness to exercise the actual generator and SVG renderer in Node.
 class MockElement {
