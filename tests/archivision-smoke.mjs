@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import assert from "node:assert/strict";
+import vm from "node:vm";
 
 const app = fs.readFileSync("projects/archivision/app.js", "utf8");
 const html = fs.readFileSync("projects/archivision/index.html", "utf8");
@@ -15,28 +16,103 @@ for (const marker of [
   "function updateChecks()",
   "function updateMaterials()",
   "function dimension(g,x1,y1,x2,y2,offset,label)",
-  'function pointerDown(e)',
-  'function pointerMove(e)',
-  'function pointerUp()',
-  'function readInput()',
-  'function generate()',
-  'function render()',
-  'function updateSchedule()',
-  'function snapshot()',
-  'function selectRoom(id)',
+  "function pointerDown(e)",
+  "function pointerMove(e)",
+  "function pointerUp()",
+  "function readInput()",
+  "function generate()",
+  "function render()",
+  "function updateSchedule()",
+  "function snapshot()",
+  "function selectRoom(id)",
   'addEventListener("wheel"',
   'localStorage.setItem("archivision-2d-project"',
-  'URL.createObjectURL(blob)',
-  'window.print()'
+  "URL.createObjectURL(blob)",
+  "window.print()"
 ]) assert.ok(app.includes(marker), "Missing 2D studio feature: " + marker);
 
 for (const id of ["buildingType","area","width","depth","units","floors","notes","proposalCards","planSvg","validationList","materialSchedule","roomSchedule","generate","exportSvg","print"]) {
   assert.ok(html.includes('id="' + id + '"'), "Missing required UI element: " + id);
 }
 for (const layer of ["architecture","dimensions","electrical","plumbing"]) {
+  assert.ok(html.includes('data-layer="' + layer + '"'), "Missing layer toggle: " + layer);
 }
 for (const marker of [".layer-architecture",".layer-dimensions",".layer-electrical",".layer-plumbing",".proposal-grid",".drawing-layout"]) {
   assert.ok(css.includes(marker), "Missing layout or layer styling: " + marker);
 }
 assert.ok(html.includes("BuildingCode/BC.aspx?year=2024"), "Official SBC 2024 reference is missing");
-console.log("ArchiVision 2D smoke checks passed. DOM references: " + new Set(ids).size);
+
+// Minimal DOM harness to exercise the actual generator and SVG renderer in Node.
+class MockElement {
+  constructor(id = "") {
+    this.id = id; this.value = ""; this.textContent = ""; this.hidden = false;
+    this.disabled = false; this.checked = true; this.dataset = {}; this.children = [];
+    this.listeners = {}; this.attrs = {}; this.style = {}; this.className = "";
+    this.selectedOptions = [{ textContent: "فيلا" }];
+    this.classList = { toggle() {}, add() {}, remove() {} };
+  }
+  set innerHTML(value) { this._html = value; this.children = []; }
+  get innerHTML() { return this._html || ""; }
+  addEventListener(type, callback) { this.listeners[type] = callback; }
+  appendChild(child) { this.children.push(child); return child; }
+  setAttribute(key, value) { this.attrs[key] = value; }
+  scrollIntoView() {}
+  querySelectorAll() { return []; }
+  getBoundingClientRect() { return { left: 0, top: 0, width: 1200, height: 660 }; }
+  setPointerCapture() {}
+}
+const elements = {};
+const get = (id) => elements[id] || (elements[id] = new MockElement(id));
+get("area").value = "240";
+get("buildingType").value = "villa";
+get("units").value = "3";
+get("floors").value = "1";
+get("width").value = "";
+get("depth").value = "";
+get("notes").value = "مصلى وغرفة غسيل ومجلس";
+const layerElements = ["architecture","dimensions","electrical","plumbing"].map((name) => {
+  const el = new MockElement(); el.dataset.layer = name; el.checked = true; return el;
+});
+const toolElements = ["select","wall","door","window","room","delete"].map((name) => {
+  const el = new MockElement(); el.dataset.tool = name; return el;
+});
+const documentMock = {
+  getElementById: get,
+  querySelectorAll(selector) {
+    if (selector === "[data-layer]") return layerElements;
+    if (selector === "[data-tool]") return toolElements;
+    return [];
+  },
+  createElement: (tag) => new MockElement(tag),
+  createElementNS: (_ns, tag) => new MockElement(tag)
+};
+const localStorageMock = { getItem: () => null, setItem() {} };
+vm.runInNewContext(app, { document: documentMock, localStorage: localStorageMock, alert() {} });
+
+const countRooms = (node) => (node.attrs?.class === "room-shape" ? 1 : 0)
+  + (node.children || []).reduce((sum, child) => sum + countRooms(child), 0);
+for (const type of ["villa","apartment","chalet","school","farm","restaurant","office","shop","warehouse","custom"]) {
+  get("buildingType").value = type;
+  get("generate").onclick();
+  assert.equal(get("proposalCards").children.length, 3, "Three proposals must be generated for " + type);
+  for (const card of get("proposalCards").children) {
+    card.listeners.click();
+    assert.ok(countRooms(get("planSvg")) > 0, "A selected proposal must render rooms for " + type);
+    assert.ok(get("roomSchedule").innerHTML.includes("الإجمالي"), "Room schedule must show total area");
+    const areas = [...get("roomSchedule").innerHTML.matchAll(/<span>([\d.]+) م²<\/span>/g)].map((m) => Number(m[1]));
+    const roomSum = areas.slice(0, -1).reduce((sum, value) => sum + value, 0);
+    assert.ok(Math.abs(roomSum - 240) < 0.1, "Room areas must add up to the project area for " + type + ": " + roomSum);
+  }
+}
+assert.ok(get("roomSchedule").innerHTML.includes("الإجمالي"));
+get("buildingType").value = "villa";
+get("generate").onclick();
+get("proposalCards").children[0].listeners.click();
+assert.ok(["مصلى","غرفة غسيل","مجلس"].every((name) => get("roomSchedule").innerHTML.includes(name)), "Brief keywords must add requested spaces");
+const electricalToggle = layerElements.find((item) => item.dataset.layer === "electrical");
+electricalToggle.checked = false;
+electricalToggle.listeners.change();
+const electricalGroup = get("planSvg").children[0].children.find((item) => item.attrs.class === "layer-electrical");
+assert.equal(electricalGroup.attrs.display, "none", "Electrical layer must hide independently");
+
+console.log("ArchiVision 2D smoke checks passed. DOM references: " + new Set(ids).size + "; 10 building types × 3 proposals rendered.");
