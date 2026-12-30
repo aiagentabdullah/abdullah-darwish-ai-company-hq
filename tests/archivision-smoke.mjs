@@ -101,7 +101,7 @@ vm.runInNewContext(app, { document: documentMock, localStorage: localStorageMock
 const countClass = (node, className) => (node.attrs?.class === className ? 1 : 0)
   + (node.children || []).reduce((sum, child) => sum + countClass(child, className), 0);
 const countRooms = (node) => countClass(node, "room-shape");
-for (const type of ["villa","apartment","chalet","school","farm","restaurant","office","shop","warehouse","custom"]) {
+for (const type of ["villa","apartment","chalet","school","farm","restaurant","office","shop","warehouse","hotel","clinic","mosque","gym","kindergarten","workshop","library","eventhall","custom"]) {
   get("buildingType").value = type;
   get("generate").onclick();
   assert.equal(get("proposalCards").children.length, 3, "Three proposals must be generated for " + type);
