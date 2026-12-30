@@ -145,4 +145,15 @@ electricalToggle.listeners.change();
 const electricalGroup = get("planSvg").children[0].children.find((item) => item.attrs.class === "layer-electrical");
 assert.equal(electricalGroup.attrs.display, "none", "Electrical layer must hide independently");
 
+// Two-finger touch gesture must pan and pinch-zoom the drawing view without mutating geometry.
+const svgElement=get("planSvg");
+const beforeGesture=svgElement.attrs.viewBox;
+svgElement.listeners.pointerdown({pointerType:"touch",pointerId:41,clientX:300,clientY:300});
+svgElement.listeners.pointerdown({pointerType:"touch",pointerId:42,clientX:500,clientY:300});
+svgElement.listeners.pointermove({pointerType:"touch",pointerId:42,clientX:650,clientY:380});
+const afterGesture=svgElement.attrs.viewBox;
+assert.notEqual(afterGesture,beforeGesture,"Two-finger pinch/pan must update the SVG viewBox");
+assert.equal(get("furnitureSchedule").innerHTML.includes("كنبة"),false,"Gesture navigation must not add or remove furniture");
+svgElement.listeners.pointerup({pointerType:"touch",pointerId:42});
+svgElement.listeners.pointerup({pointerType:"touch",pointerId:41});
 console.log("ArchiVision 2D smoke checks passed. DOM references: " + new Set(ids).size + "; 10 building types × 3 proposals rendered.");
