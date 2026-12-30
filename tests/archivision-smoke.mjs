@@ -98,8 +98,9 @@ const documentMock = {
 const localStorageMock = { getItem: () => null, setItem() {} };
 vm.runInNewContext(app, { document: documentMock, localStorage: localStorageMock, alert() {} });
 
-const countRooms = (node) => (node.attrs?.class === "room-shape" ? 1 : 0)
-  + (node.children || []).reduce((sum, child) => sum + countRooms(child), 0);
+const countClass = (node, className) => (node.attrs?.class === className ? 1 : 0)
+  + (node.children || []).reduce((sum, child) => sum + countClass(child, className), 0);
+const countRooms = (node) => countClass(node, "room-shape");
 for (const type of ["villa","apartment","chalet","school","farm","restaurant","office","shop","warehouse","custom"]) {
   get("buildingType").value = type;
   get("generate").onclick();
@@ -107,6 +108,8 @@ for (const type of ["villa","apartment","chalet","school","farm","restaurant","o
   for (const card of get("proposalCards").children) {
     card.listeners.click();
     assert.ok(countRooms(get("planSvg")) > 0, "A selected proposal must render rooms for " + type);
+    assert.ok(countClass(get("planSvg"), "door-arc") >= 2, "External and internal door symbols must render for " + type);
+    assert.ok(countClass(get("planSvg"), "window-line") > 0, "Exterior window symbols must render for " + type);
     assert.ok(get("roomSchedule").innerHTML.includes("الإجمالي"), "Room schedule must show total area");
     const areas = [...get("roomSchedule").innerHTML.matchAll(/<span>([\d.]+) م²<\/span>/g)].map((m) => Number(m[1]));
     const roomSum = areas.reduce((sum, value) => sum + value, 0);
