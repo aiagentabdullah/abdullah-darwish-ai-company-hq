@@ -100,7 +100,7 @@ for (const type of ["villa","apartment","chalet","school","farm","restaurant","o
     assert.ok(countRooms(get("planSvg")) > 0, "A selected proposal must render rooms for " + type);
     assert.ok(get("roomSchedule").innerHTML.includes("الإجمالي"), "Room schedule must show total area");
     const areas = [...get("roomSchedule").innerHTML.matchAll(/<span>([\d.]+) م²<\/span>/g)].map((m) => Number(m[1]));
-    const roomSum = areas.slice(0, -1).reduce((sum, value) => sum + value, 0);
+    const roomSum = areas.reduce((sum, value) => sum + value, 0);
     assert.ok(Math.abs(roomSum - 240) < 0.1, "Room areas must add up to the project area for " + type + ": " + roomSum);
   }
 }
