@@ -143,7 +143,7 @@ get("generate").onclick();
 get("proposalCards").children[0].listeners.click();
 assert.ok(["مصلى","غرفة غسيل","مجلس"].every((name) => get("roomSchedule").innerHTML.includes(name)), "Brief keywords must add requested spaces");
 toolElements.find((item) => item.dataset.tool === "furniture").listeners.click();
-get("planSvg").listeners.pointerdown({ clientX: 1000, clientY: 1000, pointerId: 1 });
+get("planSvg").listeners.pointerdown({ clientX: 2500, clientY: 1000, pointerId: 1 });
 assert.ok(get("furnitureSchedule").innerHTML.includes("كنبة"), "Clicking inside a room must place the selected sofa and update its schedule");
 toolElements.find((item) => item.dataset.tool === "select").listeners.click();
 const findFurnitureNode = (node) => {
