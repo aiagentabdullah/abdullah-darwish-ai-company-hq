@@ -23,6 +23,10 @@ for (const marker of [
   "function pointerDown(e)",
   "function pointerMove(e)",
   "function pointerUp(",
+  "function rebuildDoors(",
+  "function resizeCorridor(",
+  "function architectCommand(",
+  "isCorridor:true",
   "function readInput()",
   "function generate()",
   "function render()",
@@ -35,10 +39,10 @@ for (const marker of [
   "window.print()"
 ]) assert.ok(app.includes(marker), "Missing 2D studio feature: " + marker);
 
-for (const id of ["buildingType","area","width","depth","units","floors","notes","siteWidth","siteDepth","setback","furnitureType","wallThickness","doorSize","windowSize","furnitureSchedule","rotateFurniture","openingSchedule","proposalCards","planSvg","validationList","materialSchedule","roomSchedule","generate","exportSvg","print"]) {
+for (const id of ["buildingType","area","width","depth","units","floors","notes","siteWidth","siteDepth","setback","furnitureType","wallThickness","outerWallThickness","corridorClearWidth","doorSize","windowSize","furnitureSchedule","rotateFurniture","openingSchedule","proposalCards","planSvg","validationList","materialSchedule","roomSchedule","agentMessages","agentInput","agentSend","generate","exportSvg","print"]) {
   assert.ok(html.includes('id="' + id + '"'), "Missing required UI element: " + id);
 }
-for (const layer of ["architecture","dimensions","electrical","plumbing","furniture","site"]) {
+for (const layer of ["architecture","dimensions","electrical","plumbing","furniture","site","circulation"]) {
   assert.ok(html.includes('data-layer="' + layer + '"'), "Missing layer toggle: " + layer);
 }
 for (const marker of [".layer-architecture",".layer-dimensions",".layer-electrical",".layer-plumbing",".proposal-grid",".drawing-layout"]) {
@@ -53,6 +57,9 @@ assert.ok(app.includes("Math.abs(r.y)<.001"), "Generated windows must be on the 
 assert.ok(app.includes('state.tool==="furniture"'), "Furniture must be placed by clicking inside a room");
 assert.ok(app.includes("تم منع تداخل الغرف"), "Room movement must prevent overlap");
 assert.ok(app.includes("site-boundary"), "Site boundary layer must be rendered");
+assert.ok(app.includes("isCorridor:true"), "Every generated proposal must include a dedicated corridor");
+assert.ok(app.includes("layer-circulation"), "Circulation must have an independent layer");
+assert.ok(html.includes("اجتماع مع المعماري المساعد"), "Live architect assistant panel must be present");
 assert.ok(app.includes("drainMm"), "Plumbing fixtures must expose assumed pipe sizes");
 assert.ok(app.includes("حجم الجدار الخارجي"), "Quantity schedule must expose wall takeoff");
 assert.ok(app.includes("exteriorOpening=o=>"), "External wall quantities must deduct only openings on the building perimeter");
@@ -118,6 +125,7 @@ for (const type of ["villa","apartment","chalet","school","farm","restaurant","o
     card.listeners.click();
     assert.ok(countRooms(get("planSvg")) > 0, "A selected proposal must render rooms for " + type);
     assert.ok(countClass(get("planSvg"), "door-arc") >= 2, "External and internal door symbols must render for " + type);
+    assert.ok(get("roomSchedule").innerHTML.includes("ممر رئيسي"), "Every proposal must include a dedicated corridor for " + type);
     assert.ok(countClass(get("planSvg"), "window-line") > 0, "Exterior window symbols must render for " + type);
     assert.ok(get("roomSchedule").innerHTML.includes("الإجمالي"), "Room schedule must show total area");
     const areas = [...get("roomSchedule").innerHTML.matchAll(/<span>([\d.]+) م²<\/span>/g)].map((m) => Number(m[1]));
@@ -177,4 +185,7 @@ assert.notEqual(afterGesture,beforeGesture,"Two-finger pinch/pan must update the
 assert.equal(get("furnitureSchedule").innerHTML.includes("كنبة"),false,"Gesture navigation must not add or remove furniture");
 svgElement.listeners.pointerup({pointerType:"touch",pointerId:42});
 svgElement.listeners.pointerup({pointerType:"touch",pointerId:41});
+get("agentInput").value = "وسّع الممر إلى 1.5 متر";
+get("agentSend").onclick();
+assert.ok(get("agentMessages").children.some((node) => (node.textContent || "").includes("تم ضبط عرض الممر الصافي إلى 1.5م")), "Architect assistant must apply a live corridor command");
 console.log("ArchiVision 2D smoke checks passed. DOM references: " + new Set(ids).size + "; 10 building types × 3 proposals rendered.");
