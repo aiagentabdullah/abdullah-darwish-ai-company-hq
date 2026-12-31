@@ -440,7 +440,7 @@ footer{
   const SUPABASE_ANON_KEY =
     "sb_publishable_iTlw4aMze0fRi710eoRo-Q_MqyXpQEc";
 
-  const EDGE_FUNCTION = "smooth-endpoint";
+  const EDGE_FUNCTION = "hq-core-v2";
 
   const AGENT_NAMES = [
     "CEO",
@@ -737,12 +737,47 @@ async function loadDashboard() {
   setNotice("Refreshing company dashboard...");
 
   try {
-    const response = await callHQ({ action: "dashboard" });
+    const { data: userData, error: userError } = await supabaseClient.auth.getUser();
+    if (userError || !userData?.user) throw userError || new Error("AUTH_REQUIRED");
 
-    const dashboard =
-      response.dashboard ||
-      response.data ||
-      response;
+    const { data: membership, error: membershipError } = await supabaseClient
+      .from("organization_members")
+      .select("organization_id, role")
+      .eq("user_id", userData.user.id)
+      .maybeSingle();
+    if (membershipError) throw membershipError;
+    if (!membership || !["owner", "admin"].includes(String(membership.role).toLowerCase())) {
+      throw new Error("COMPANY_MEMBERSHIP_NOT_FOUND");
+    }
+
+    const orgId = membership.organization_id;
+    const [agentsResult, tasksResult, approvalsResult] = await Promise.all([
+      supabaseClient.from("ai_agents")
+        .select("id,name,agent_role,enabled,authorized")
+        .eq("organization_id", orgId)
+        .order("name"),
+      supabaseClient.from("tasks")
+        .select("id,status")
+        .eq("organization_id", orgId)
+        .in("status", ["pending", "in_progress", "blocked"]),
+      supabaseClient.from("approvals")
+        .select("id,description,action_type,created_at,status")
+        .eq("organization_id", orgId)
+        .eq("status", "pending")
+        .order("created_at", { ascending: false })
+        .limit(50)
+    ]);
+    if (agentsResult.error) throw agentsResult.error;
+    if (tasksResult.error) throw tasksResult.error;
+    if (approvalsResult.error) throw approvalsResult.error;
+
+    const dashboard = {
+      agents: (agentsResult.data || []).filter(agent => agent.enabled && agent.authorized),
+      active_tasks_count: (tasksResult.data || []).length,
+      approvals: approvalsResult.data || [],
+      pending_approvals_count: (approvalsResult.data || []).length
+    };
+    const response = { dashboard };
 
     // Find approvals array from supported response fields
     const approvalCandidates = [
@@ -996,19 +1031,36 @@ async function loadDashboard() {
         ""
       ) || "";
 
-      const result = await callHQ({
-        action: decision,
-        approval_id: approvalId,
-        decision_notes: notes
-      });
-
-      if (result.error) {
-        throw new Error(result.error);
+      const { data: userData, error: userError } = await supabaseClient.auth.getUser();
+      if (userError || !userData?.user) throw userError || new Error("AUTH_REQUIRED");
+      const { data: membership, error: membershipError } = await supabaseClient
+        .from("organization_members")
+        .select("organization_id, role")
+        .eq("user_id", userData.user.id)
+        .maybeSingle();
+      if (membershipError) throw membershipError;
+      if (!membership || !["owner", "admin"].includes(String(membership.role).toLowerCase())) {
+        throw new Error("ADMIN_REQUIRED");
       }
+      const { data: updated, error: updateError } = await supabaseClient
+        .from("approvals")
+        .update({
+          status: decision === "approve" ? "approved" : "rejected",
+          reviewed_by: userData.user.id,
+          reviewed_at: new Date().toISOString(),
+          decision_notes: notes
+        })
+        .eq("id", approvalId)
+        .eq("organization_id", membership.organization_id)
+        .eq("status", "pending")
+        .select("id")
+        .maybeSingle();
+      if (updateError) throw updateError;
+      if (!updated) throw new Error("Approval is no longer pending or access was denied.");
 
       setNotice(
         decision === "approve"
-          ? "Approval recorded. Task execution has been requested."
+          ? "Approval decision recorded."
           : "Request rejected.",
         "good"
       );
