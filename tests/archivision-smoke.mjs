@@ -187,5 +187,6 @@ svgElement.listeners.pointerup({pointerType:"touch",pointerId:42});
 svgElement.listeners.pointerup({pointerType:"touch",pointerId:41});
 get("agentInput").value = "وسّع الممر إلى 1.5 متر";
 get("agentSend").onclick();
-assert.ok(get("agentMessages").children.some((node) => (node.textContent || "").includes("تم ضبط عرض الممر الصافي إلى 1.5م")), "Architect assistant must apply a live corridor command");
+const agentReplies = get("agentMessages").children.map((node) => node.textContent || "");
+assert.ok(agentReplies.some((message) => message.includes("تم ضبط عرض الممر الصافي إلى 1.5م")), "Architect assistant must apply a live corridor command. Replies: " + agentReplies.join(" | "));
 console.log("ArchiVision 2D smoke checks passed. DOM references: " + new Set(ids).size + "; 10 building types × 3 proposals rendered.");
