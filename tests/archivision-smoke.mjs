@@ -141,6 +141,11 @@ get("width").value = ""; get("depth").value = "";
 get("buildingType").value = "villa";
 get("generate").onclick();
 get("proposalCards").children[0].listeners.click();
+get("agentInput").value = "وسّع الممر إلى 1.5 متر";
+get("agentSend").onclick();
+const agentReplies = get("agentMessages").children.map((node) => node.textContent || "");
+assert.ok(agentReplies.some((message) => message.includes("تم ضبط عرض الممر الصافي إلى 1.5م")), "Architect assistant must apply a live corridor command. Replies: " + agentReplies.join(" | "));
+
 assert.ok(["مصلى","غرفة غسيل","مجلس"].every((name) => get("roomSchedule").innerHTML.includes(name)), "Brief keywords must add requested spaces");
 toolElements.find((item) => item.dataset.tool === "furniture").listeners.click();
 get("planSvg").listeners.pointerdown({ clientX: 2500, clientY: 1000, pointerId: 1 });
@@ -185,8 +190,4 @@ assert.notEqual(afterGesture,beforeGesture,"Two-finger pinch/pan must update the
 assert.equal(get("furnitureSchedule").innerHTML.includes("كنبة"),false,"Gesture navigation must not add or remove furniture");
 svgElement.listeners.pointerup({pointerType:"touch",pointerId:42});
 svgElement.listeners.pointerup({pointerType:"touch",pointerId:41});
-get("agentInput").value = "وسّع الممر إلى 1.5 متر";
-get("agentSend").onclick();
-const agentReplies = get("agentMessages").children.map((node) => node.textContent || "");
-assert.ok(agentReplies.some((message) => message.includes("تم ضبط عرض الممر الصافي إلى 1.5م")), "Architect assistant must apply a live corridor command. Replies: " + agentReplies.join(" | "));
 console.log("ArchiVision 2D smoke checks passed. DOM references: " + new Set(ids).size + "; 10 building types × 3 proposals rendered.");
