@@ -38,3 +38,12 @@ Open `index.html` through the HQ project link or a static web server. No build s
 - Quantity schedule exposes assumptions (3 m wall height, 20 cm external wall, 15 cm partitions, indicative opening heights) and computes preliminary floor, wall, plaster and point counts from the plan. External wall deductions now count only doors/windows located on the building perimeter, not internal doors.
 
 These features improve the editable concept model; they do not constitute coordinated construction drawings. Electrical load calculations, protection/earthing, hydraulic calculations, pipe diameter and drainage slope verification, fire/egress calculations, licensed SBC interpretation, surveyed plot/setback validation, and detailed BIM wall junction resolution remain professional-engineering tasks. Site setback and parking geometry are illustrative until a survey and local planning controls are supplied.
+
+## Architectural refinement
+
+- Each proposal includes a dedicated circulation spine with configurable clear width and independent visibility.
+- Wall thickness is split into external walls and internal partitions. Dimensions distinguish external face-to-face, wall-axis, facade segment and estimated internal clear room spans.
+- Door symbols show wall breaks, door leaves and quarter-circle swing arcs. Window symbols use paired frame/glazing lines with sill-height metadata.
+- The local architect helper applies a limited set of Arabic commands directly to the open plan: corridor width, wall thickness, door/window nominal widths, adding a window to a named exterior room, dimension visibility, undo/redo and local save. It does not send project data externally. It is a command-driven first version, not yet a general-purpose conversational AI.
+- Planning assumptions, not universal legal minima: target clear corridor 1.20 m, external wall 0.20 m, internal partition 0.15 m, nominal door leaf 0.90 m, nominal window 1.80 m and sill 0.90 m. Actual clear door opening depends on frame/leaf; window sizing depends on daylight, ventilation, facade and occupancy; wall assemblies depend on structural, thermal, acoustic and fire requirements.
+- References: Saudi Building Code 2024 SBC 201; Saudi Residential Building Code SBC 1101/1102; Riyadh City Accessibility Code. References inform preliminary prompts only and do not constitute automated compliance verification.
