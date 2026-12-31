@@ -13,7 +13,7 @@ for (const marker of [
   "function buildLayout(input,variant)",
   "const extraProgram=",
   "plan.doors=[]",
-  "orientation:\"vertical\"",
+  "orientation:vertical?",
   "orientation:\"horizontal\"",
   "function normalizeRooms(type,count,area)",
   "function updateChecks()",
