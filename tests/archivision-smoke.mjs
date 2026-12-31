@@ -48,7 +48,7 @@ for (const layer of ["architecture","dimensions","electrical","plumbing","furnit
 for (const marker of [".layer-architecture",".layer-dimensions",".layer-electrical",".layer-plumbing",".proposal-grid",".drawing-layout"]) {
   assert.ok(css.includes(marker), "Missing layout or layer styling: " + marker);
 }
-assert.ok(html.includes("BuildingCode/BC.aspx?year=2024"), "Official SBC 2024 reference is missing");
+assert.ok(html.includes("codeId=201&year=2024") && html.includes("codeId=1101&year=2024"), "Official SBC 2024 references are missing");
 assert.ok(app.includes("اقترب من أحد الجدران"), "Door and window placement must snap to nearby walls");
 assert.ok(app.includes("vertical=o.orientation===\"vertical\""), "Vertical wall openings must render in the correct orientation");
 assert.ok(!app.includes("r.x=w*.04"), "Proposal geometry must not shift rooms and create false area gaps");
